@@ -103,8 +103,8 @@
       "category": "Web application · Hackathon",
       "date": "2026",
       "intro": "OsKetch? is a two-way check-in app for people who want a quick way to tell a trusted contact how they’re doing or ask for help. Our team built the demo during the Crinkles Robotics Hackathon one-hour challenge and placed fourth.",
-      "cover": "/media/portfolio/osketch-two-device-demo.jpg",
-      "alt": "OsKetch? check-in tiles on a laptop and the paired chat on a phone.",
+      "cover": "/media/portfolio/osketch-check-in-flow.png",
+      "alt": "Three OsKetch? screens showing the home page, a circle on the gesture board, and a check-in conversation.",
       "tools": "HTML Canvas · JavaScript · Vercel · Turso",
       "details": [
         {
@@ -118,41 +118,54 @@
       ],
       "gallery": [
         {
+          "image": "/media/portfolio/osketch-two-device-demo.jpg",
+          "alt": "OsKetch? check-in tiles on a laptop and the paired chat on a phone.",
+          "caption": "One check-in, two devices. The laptop shows the signals a person can send. The phone shows how those updates arrive in the chat."
+        },
+        {
           "image": "/media/portfolio/osketch-hackathon-floor.jpg",
-          "alt": "Participants seated at laptops facing the event stage."
+          "alt": "Participants seated at laptops facing the event stage.",
+          "caption": "The challenge floor at Robinsons Gen Trias. This is where our team built the first OsKetch? demo in an hour."
         },
         {
           "image": "/media/portfolio/osketch-hackathon-workstations.jpg",
-          "alt": "Hackathon participants working at their tables."
+          "alt": "Hackathon participants working at their tables.",
+          "caption": "A view from the workstations during the challenge, with the presentation screen visible from the tables."
         },
         {
           "image": "/media/portfolio/osketch-event-artwork.jpg",
-          "alt": "Zero to Hero event poster with the organizers and venue."
+          "alt": "Zero to Hero event poster with the organizers and venue.",
+          "caption": "The Zero to Hero poster for The Future Explorers’ STEAM Quest at Robinsons Gen Trias."
         },
         {
           "image": "/media/portfolio/osketch-team-demo.jpg",
           "alt": "Four people pose beside a laptop displaying the OsKetch? welcome screen.",
-          "caption": "Our team with the OsKetch? demo."
+          "caption": "Our team with the welcome screen. Asking each person for their name lets the app say exactly who they are checking on."
         },
         {
           "image": "/media/portfolio/osketch-team-at-demo.jpg",
-          "alt": "The team beside a laptop displaying the OsKetch? prototype."
+          "alt": "The team beside a laptop displaying the OsKetch? prototype.",
+          "caption": "At our table with the prototype running on a laptop, ready for someone to enter their name."
         },
         {
           "image": "/media/portfolio/osketch-team-backdrop.jpg",
-          "alt": "Four teammates in front of the Zero to Hero backdrop."
+          "alt": "Four teammates in front of the Zero to Hero backdrop.",
+          "caption": "Together in front of the Zero to Hero backdrop. Our OsKetch? team placed fourth in the one-hour challenge."
         },
         {
           "image": "/media/portfolio/osketch-on-stage.jpg",
-          "alt": "Abram in front of the event screen."
+          "alt": "Abram in front of the event screen.",
+          "caption": "Abram onstage with his name on the event screen."
         },
         {
           "image": "/media/portfolio/osketch-stage-photo.jpg",
-          "alt": "A wider view of Abram on stage at the event."
+          "alt": "A wider view of Abram on stage at the event.",
+          "caption": "The same stage moment from the audience, with the duck race still on screen."
         },
         {
           "image": "/media/portfolio/osketch-group-at-venue.jpg",
-          "alt": "A group selfie beside the Zero to Hero event sign."
+          "alt": "A group selfie beside the Zero to Hero event sign.",
+          "caption": "A group photo by the event sign at Robinsons Gen Trias."
         }
       ],
       "liveUrl": "https://osketch.vercel.app/",
