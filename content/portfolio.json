@@ -124,10 +124,10 @@
         }
       ],
       "liveUrl": "https://osketch.vercel.app/",
-      "showOnOverview": false,
+      "showOnOverview": true,
       "pinned": false,
-      "showInSlider": false,
-      "sliderFit": "cover"
+      "showInSlider": true,
+      "sliderFit": "contain"
     }
   ],
   "experiences": [
