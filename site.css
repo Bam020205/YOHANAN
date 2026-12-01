@@ -366,3 +366,12 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .case-photo { margin-top: 2rem; }
 .case-photo a { display: block; }
 .case-photo img { width: 100%; height: auto; filter: none; }
+.case-osketch .film > img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(30rem, 68svh);
+  height: auto;
+  margin-inline: auto;
+}
+.case-osketch + .dark .case-photo { max-width: 32rem; }
