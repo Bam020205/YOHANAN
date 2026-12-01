@@ -84,6 +84,8 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
       link(related(project), 'Read the journal entry'),
       project.attachment && link(asset(project.attachment), project.attachmentLabel || 'View attachment'),
     ].filter(Boolean);
+    const photos = (project.gallery || []).map((photo) => `<figure class="film case-photo reveal"><a href="${file(photo.image)}" aria-label="Open full-size image: ${e(photo.alt)}">${img(photo.image, photo.alt)}</a>${photo.caption ? `<figcaption>${e(photo.caption)}</figcaption>` : ''}</figure>`).join('');
+    const photoEssay = project.slug === 'osketch' && photos;
     const hasNotes =
       project.tools ||
       project.details?.length ||
@@ -98,9 +100,10 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
         hasNotes
           ? `<div class="dark"><div class="wrap case-notes"><p class="eyebrow">${e(project.tools)}</p><div>
       ${(project.details || []).map((item) => `<section class="reveal">${heading(item.heading, 2)}${paragraphs(item.text)}</section>`).join('')}
-      ${(project.gallery || []).map((photo) => `<figure class="film case-photo reveal"><a href="${file(photo.image)}" aria-label="Open full-size image: ${e(photo.alt)}">${img(photo.image, photo.alt)}</a>${photo.caption ? `<figcaption>${e(photo.caption)}</figcaption>` : ''}</figure>`).join('')}
+      ${photoEssay ? '' : photos}
       ${project.transcript ? `<details><summary>Video description</summary>${paragraphs(project.transcript)}</details>` : ''}
-      ${links.map((item) => `<p>${item}</p>`).join('')}</div></div></div>`
+      ${links.map((item) => `<p>${item}</p>`).join('')}</div></div>
+      ${photoEssay ? `<section class="wrap osketch-gallery"><h2>From the hackathon</h2><p>Start with the two-device demo, then take a look around the room where we built it.</p><div class="osketch-photos">${photos}</div></section>` : ''}</div>`
           : ''
       }
       ${next ? `<nav class="wrap section" aria-label="Project navigation"><p class="next-project"><a href="${e(page('projects/' + next.slug))}"><span class="eyebrow">Next project</span><strong>${e(next.title)}</strong></a></p></nav>` : ''}`;

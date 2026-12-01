@@ -374,10 +374,15 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   height: auto;
   margin-inline: auto;
 }
-.case-osketch + .dark .case-photo { max-width: 32rem; }
-.case-osketch + .dark .case-photo:has(img:is([src$="osketch-on-stage.jpg"], [src$="osketch-stage-photo.jpg"], [src$="osketch-group-at-venue.jpg"])) {
-  max-width: min(40rem, 61.5svh);
-}
+.work-osketch .work-image { aspect-ratio: 3 / 2; }
+.work-osketch .work-image img { object-fit: contain; }
+.osketch-gallery { padding-bottom: clamp(3rem, 7vw, 7rem); }
+.osketch-gallery > p { margin: .8rem 0 2rem; max-width: 60ch; }
+.osketch-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(1rem, 4vw, 4rem); align-items: start; }
+.osketch-photos figure { min-width: 0; margin: 0; }
+.osketch-photos img { display: block; max-height: 76svh; object-fit: contain; background: var(--surface); border-radius: .5rem; }
+.osketch-photos figcaption { max-width: 60ch; line-height: 1.55; }
+@media (max-width: 700px) { .osketch-photos { grid-template-columns: 1fr; gap: 2rem; } }
 .photo-card:has(img[src$="osketch-team-demo.jpg"]) img {
   display: block;
   border-radius: inherit;
