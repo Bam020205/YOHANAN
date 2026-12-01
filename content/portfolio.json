@@ -118,16 +118,49 @@
       ],
       "gallery": [
         {
+          "image": "/media/portfolio/osketch-hackathon-floor.jpg",
+          "alt": "Participants seated at laptops facing the event stage."
+        },
+        {
+          "image": "/media/portfolio/osketch-hackathon-workstations.jpg",
+          "alt": "Hackathon participants working at their tables."
+        },
+        {
+          "image": "/media/portfolio/osketch-event-artwork.jpg",
+          "alt": "Zero to Hero event poster with the organizers and venue."
+        },
+        {
           "image": "/media/portfolio/osketch-team-demo.jpg",
           "alt": "Four people pose beside a laptop displaying the OsKetch? welcome screen.",
           "caption": "Our team with the OsKetch? demo."
+        },
+        {
+          "image": "/media/portfolio/osketch-team-at-demo.jpg",
+          "alt": "The team beside a laptop displaying the OsKetch? prototype."
+        },
+        {
+          "image": "/media/portfolio/osketch-team-backdrop.jpg",
+          "alt": "Four teammates in front of the Zero to Hero backdrop."
+        },
+        {
+          "image": "/media/portfolio/osketch-on-stage.jpg",
+          "alt": "Abram in front of the event screen."
+        },
+        {
+          "image": "/media/portfolio/osketch-stage-photo.jpg",
+          "alt": "A wider view of Abram on stage at the event."
+        },
+        {
+          "image": "/media/portfolio/osketch-group-at-venue.jpg",
+          "alt": "A group selfie beside the Zero to Hero event sign."
         }
       ],
       "liveUrl": "https://osketch.vercel.app/",
       "showOnOverview": true,
       "pinned": false,
       "showInSlider": true,
-      "sliderFit": "contain"
+      "sliderFit": "cover",
+      "slideImage": "/media/portfolio/osketch-team-demo.jpg"
     }
   ],
   "experiences": [
