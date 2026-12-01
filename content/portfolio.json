@@ -96,6 +96,38 @@
       "overview": "Helping my mother at a canteen gave me the idea for a desktop app to track products, prices, and stock in a sari-sari store.",
       "showInSlider": true,
       "sliderFit": "contain"
+    },
+    {
+      "slug": "osketch",
+      "title": "OsKetch?",
+      "category": "Web application · Hackathon",
+      "date": "2026",
+      "intro": "OsKetch? is a two-way check-in app for people who want a quick way to tell a trusted contact how they’re doing or ask for help. Our team built the demo during the Crinkles Robotics Hackathon one-hour challenge and placed fourth.",
+      "cover": "/media/portfolio/osketch-two-device-demo.jpg",
+      "alt": "OsKetch? check-in tiles on a laptop and the paired chat on a phone.",
+      "tools": "HTML Canvas · JavaScript · Vercel · Turso",
+      "details": [
+        {
+          "heading": "Checking in with a gesture",
+          "text": "Two people pair through an invite link. From there, either person can ask for a check-in or use the gesture board to send one. A circle means “I’m Okay,” and a back-and-forth stroke asks for a call. Five rapid taps start a cancellable urgent alert, with one-time location sharing if the sender allows it."
+        },
+        {
+          "heading": "Hackathon result",
+          "text": "Our team placed fourth in the Crinkles Robotics Hackathon one-hour challenge. I also received two US$300 Claude AWS scholarship awards, totaling US$600 (approximately ₱40,000)."
+        }
+      ],
+      "gallery": [
+        {
+          "image": "/media/portfolio/osketch-team-demo.jpg",
+          "alt": "Four people pose beside a laptop displaying the OsKetch? welcome screen.",
+          "caption": "Our team with the OsKetch? demo."
+        }
+      ],
+      "liveUrl": "https://osketch.vercel.app/",
+      "showOnOverview": false,
+      "pinned": false,
+      "showInSlider": false,
+      "sliderFit": "cover"
     }
   ],
   "experiences": [
