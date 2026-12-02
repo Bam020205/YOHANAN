@@ -48,6 +48,7 @@ p + p { margin-top: 1em; }
 a, button, summary { color: inherit; }
 a { text-underline-offset: .25em; text-decoration-thickness: 1px; }
 .arrow { display: inline-block; width: .88em; height: .88em; vertical-align: -.05em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.arrow-down-right { transform: rotate(90deg); }
 .arrow-down { transform: rotate(135deg); }
 .arrow-up { transform: rotate(-45deg); }
 button, input, textarea { color: inherit; font: inherit; }

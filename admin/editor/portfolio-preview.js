@@ -35,7 +35,7 @@ function portfolioPreview(collection, { entry, getAsset }) {
     page: (route) => new URL(route + '/index.html', root).href,
     heading: (title, level, id) =>
       `<h${level}${id ? ` id="${escape(id)}"` : ''}>${escape(title)}</h${level}>`,
-    arrow: '↗',
+    arrow: '<svg class="arrow arrow-out" viewBox="0 0 20 20" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true" focusable="false"><path d="M4 16 16 4M5 4h11v11"/></svg>',
     journalExists: () => true,
     projectExists: (slug) => projects.some((p) => p.slug === slug),
   });

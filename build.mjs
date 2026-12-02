@@ -111,7 +111,7 @@ const pages = [
       <h1 class="cover-title"><span>Abram</span> <span>Seneca</span></h1>
       <p class="cover-sentence">I learn by making things.</p>
       <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
-      <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ↘</a>
+      <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ${arrow('down-right')}</a>
     </header>
     ${views(root).photoMarquee(slides)}
     <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
