@@ -1,3 +1,4 @@
+import { glassWallet } from './glass-wallet.mjs';
 import { escape as html, newest, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
 import { entries, journalPages } from './journal.mjs';
 import { buildStoryCards } from './scripts/build-story-cards.mjs';
@@ -96,13 +97,7 @@ const pages = [
         ${settings.signature ? `<p class="wallet-signature">${html(settings.signature)}</p>` : ''}
         <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a>
       </header>
-      <div class="wallet-display"><nav class="wallet" aria-label="Portfolio sections" style="--cards:${sections.length}">
-        ${sections.map(([path, label], index) => `<a class="wallet-card metal-${path}" href="${pageUrl(root, path)}" style="--i:${index}">
-          <span class="wallet-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[label]}"/></svg><span>${label}</span><span class="card-arrow">${arrow()}</span></span>
-          <span class="card-engraving" aria-hidden="true">Abram Seneca</span>
-        </a>`).join('')}
-        <div class="wallet-pocket" aria-hidden="true"><i>as</i><div><strong>Abram Seneca</strong><span>Computer Science · CvSU</span></div></div>
-      </nav></div>
+      ${glassWallet(sections, root, pageUrl)}
     </section>`;
   }],
   ['overview', 'Portfolio overview', 'Computer Science student at Cavite State University. Explore selected robotics and software projects.', (root) => `

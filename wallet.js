@@ -1,37 +1,50 @@
-const wallet = document.querySelector('.wallet');
-const overviewLink = document.querySelector('.overview-link');
+const folder = document.querySelector('.gf-root');
+const sheets = folder.querySelector('.gf-files');
+const controls = folder.querySelectorAll('[aria-controls="wallet-sections"]');
 
-// Preserve bookmarks into the original homepage after moving it to Overview.
 if (['#fieldwork', '#selected', '#home-event', '#selected-title'].includes(location.hash)) {
-  location.replace(overviewLink.href + location.hash);
+  location.replace(document.querySelector('.overview-link').href + location.hash);
 }
 
-let extraction;
-function resetWallet() {
-  if (!extraction) return;
-  extraction.cancel();
-  extraction = null;
-  wallet.querySelector('.is-leaving')?.classList.remove('is-leaving');
+function setOpen(open) {
+  folder.toggleAttribute('data-open', open);
+  sheets.inert = !open;
+  for (const button of controls) {
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', (open ? 'Close' : 'Open') + ' portfolio sections');
+  }
 }
 
-wallet.addEventListener('click', event => {
-  const card = event.target.closest('.wallet-card');
-  if (!card || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-      event.shiftKey || event.altKey || !card.animate ||
-      document.body.classList.contains('motion-off') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  event.preventDefault();
-  resetWallet();
-  const initial = getComputedStyle(card).transform;
-  card.classList.add('is-leaving');
-  const lift = Math.max(24, card.offsetTop - 8);
-  extraction = card.animate([
-    { transform: initial },
-    { transform: 'translateY(-' + lift + 'px) scale(1.025)', offset: .78 },
-    { transform: 'translateY(-' + (lift - 3) + 'px) scale(1.02)' }
-  ], { duration: 500, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
-  extraction.onfinish = () => location.assign(card.href);
+function resizeFolder() {
+  folder.style.setProperty('--folder-scale', folder.clientWidth / 340);
+}
+folder.setAttribute('data-enhanced', '');
+resizeFolder();
+new ResizeObserver(resizeFolder).observe(folder);
+setOpen(false);
+for (const button of controls) {
+  button.addEventListener('click', event => {
+    const opening = !folder.hasAttribute('data-open');
+    setOpen(opening);
+    if (opening && event.detail === 0) sheets.querySelector('a').focus();
+  });
+}
+document.addEventListener('pointerdown', event => {
+  if (folder.hasAttribute('data-open') && !folder.contains(event.target)) setOpen(false);
 });
-
-window.addEventListener('pagehide', resetWallet);
-window.addEventListener('pageshow', resetWallet);
+folder.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && folder.hasAttribute('data-open')) {
+    setOpen(false);
+    controls[0].focus();
+  }
+});
+folder.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  const rect = folder.getBoundingClientRect();
+  folder.style.setProperty('--gf-px', (event.clientX - rect.left) * 2 / rect.width - 1);
+  folder.style.setProperty('--gf-py', (event.clientY - rect.top) * 2 / rect.height - 1);
+});
+folder.addEventListener('pointerleave', () => {
+  folder.style.removeProperty('--gf-px');
+  folder.style.removeProperty('--gf-py');
+});
