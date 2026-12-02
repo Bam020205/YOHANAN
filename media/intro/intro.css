@@ -7,11 +7,7 @@
   background-clip:text;
   color:transparent;
 }
-.name-intro.forming #intro-word {
-  mask-image:
-    linear-gradient(to right, #000 var(--intro-reveal, -8%), transparent calc(var(--intro-reveal, -8%) + 8%)),
-    linear-gradient(to left, #000 var(--intro-reveal, -8%), transparent calc(var(--intro-reveal, -8%) + 8%));
-}
+.name-intro.has-particles #intro-word {background:none}
 #intro-meaning { position:absolute; bottom:0; inset-inline:2.6rem; margin:0; font:400 13px/1.4 Inter,sans-serif; }
 .intro-motion { position:absolute; right:0; bottom:0; width:36px; height:36px; color:#555; }
 .intro-motion span { display:inline-block; height:10px; width:8px; border-inline:2px solid; }
