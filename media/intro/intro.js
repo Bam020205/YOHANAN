@@ -1,29 +1,25 @@
 (() => {
   'use strict';
   const intro = document.querySelector('#name-intro');
-  if (!intro || location.hash || typeof intro.showModal !== 'function') return;
-  const visitKey = 'seen-yohanan-intro';
-  try { if (sessionStorage.getItem(visitKey)) return; } catch {}
-  if (history.state?.seenYohanan) return;
-
-  const title = intro.querySelector('h1');
+  if (!intro) return;
+  const title = intro.querySelector('#intro-word');
   const canvas = intro.querySelector('canvas');
   const motion = intro.querySelector('.intro-motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const forcedColors = matchMedia('(forced-colors: active)');
   let paused = false;
-  try { paused = sessionStorage.getItem('portfolio-motion') === 'paused'; } catch {}
-  let visible = true, entered = false, exiting = false;
-  let frame = 0, last = null, time = 0, exitTime = 0;
+  const sitePaused = () => document.body.classList.contains('motion-off');
+  let visible = true;
+  let frame = 0, last = null, time = 0;
   let width, height, ratio, centerX, centerY, scale;
-  let particles = [], dots, lines, painter;
+  let particles = [], dots, painter;
   let pointer = null, previousPointer = null;
   let letterCount = 0;
-  const formation = 2700, warp = 800;
+  const formation = 2700;
   const events = new AbortController();
   const listen = (target, name, fn) => target.addEventListener(name, fn, {signal: events.signal});
   const limit = (n, min, max) => Math.max(min, Math.min(n, max));
-  intro.showModal();
+
 
   // Sample the same word used by assistive technology. A fixed-size mask keeps
   // the letter geometry stable across viewport sizes and pixel densities.
@@ -47,7 +43,7 @@
   }
 
   function makeParticles(mask) {
-    const mobile = width < 660;
+    const mobile = window.innerWidth < 660;
     letterCount = mobile ? 4600 : 12000;
     const haloCount = mobile ? 70 : 210;
     const fieldCount = mobile ? 44 : 145;
@@ -80,7 +76,6 @@
       };
     });
     dots = new Float32Array(count * 4);
-    lines = new Float32Array(Math.ceil(count / 7) * 8);
   }
 
   function renderer(gl) {
@@ -134,7 +129,7 @@
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return {
-      draw(trails) {
+      draw() {
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform2f(viewport, width, height);
@@ -142,11 +137,6 @@
         gl.uniform1i(streak, 0);
         gl.bufferData(gl.ARRAY_BUFFER, dots, gl.DYNAMIC_DRAW);
         gl.drawArrays(gl.POINTS, 0, particles.length);
-        if (trails) {
-          gl.uniform1i(streak, 1);
-          gl.bufferData(gl.ARRAY_BUFFER, lines, gl.DYNAMIC_DRAW);
-          gl.drawArrays(gl.LINES, 0, trails * 2);
-        }
       },
       dispose() { gl.deleteBuffer(buffer); gl.deleteProgram(program); }
     };
@@ -155,11 +145,10 @@
   function draw(dt) {
     if (!painter) return;
     const clock = time * .001;
-    const u = limit(time / formation, 0, 1), depart = exitTime / warp;
-    const zoom = depart ** 2.25 * 17;
+    const u = limit(time / formation, 0, 1);
     const radius = limit(width * .060, 38, 84);
     // Sweep the segment between frames so a fast pass still brushes the strokes.
-    const brush = !exiting && !paused && !reduced.matches ? pointer : null;
+    const brush = !paused && !reduced.matches ? pointer : null;
     const start = previousPointer || brush;
     const travelX = brush ? brush.x - start.x : 0;
     const travelY = brush ? brush.y - start.y : 0;
@@ -168,7 +157,6 @@
     // The wake outlasts contact. Grains ease towards it and coast back as it fades.
     const wakeDecay = Math.exp(-dt / 310);
     const follow = 1 - Math.exp(-dt / 205);
-    let trails = 0;
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const progress = limit((u - p.seed * .15) / (1 - p.seed * .15), 0, 1);
@@ -204,25 +192,12 @@
       p.dx += (p.wakeX - p.dx) * follow;
       p.dy += (p.wakeY - p.dy) * follow;
       x += p.dx; y += p.dy;
-      if (exiting) {
-        const vx = x - centerX + p.spread * depart * width * .09;
-        const vy = y - centerY + Math.sin(p.phase) * depart * height * .28;
-        x = centerX + vx * (1 + zoom * p.depth);
-        y = centerY + vy * (1 + zoom * p.depth);
-        if (i % 7 === 0) {
-          const j = trails++ * 8, tail = zoom * .24 * p.depth;
-          lines[j] = x - vx * tail; lines[j+1] = y - vy * tail;
-          lines[j+2] = 1; lines[j+3] = 0;
-          lines[j+4] = x; lines[j+5] = y; lines[j+6] = 1;
-          lines[j+7] = Math.min(.63, depart * 2) * p.alpha;
-        }
-      }
       const j = i * 4;
       dots[j] = x; dots[j+1] = y; dots[j+2] = p.size * (p.floating ? Math.max(.85, dotScale * .65) : dotScale);
-      dots[j+3] = p.alpha * (.36 + .64 * (1 - loose)) * (1 - depart * .8);
+      dots[j+3] = p.alpha * (.36 + .64 * (1 - loose));
     }
     previousPointer = brush;
-    painter.draw(trails);
+    painter.draw();
   }
   let mask;
   function resize() {
@@ -238,7 +213,7 @@
     centerY = word.top - rect.top + word.height / 2;
     scale = word.width / mask.width;
     previousPointer = null;
-    if (letterCount !== (width < 660 ? 4600 : 12000)) makeParticles(mask);
+    if (letterCount !== (window.innerWidth < 660 ? 4600 : 12000)) makeParticles(mask);
     draw(0);
   }
   function stop() {
@@ -246,82 +221,48 @@
     frame = 0; last = null; previousPointer = null;
   }
   function schedule() {
-    if (frame || entered || !visible || document.hidden || !painter || reduced.matches || forcedColors.matches || paused) return;
+    if (frame || !visible || document.hidden || !painter || reduced.matches || forcedColors.matches || paused || sitePaused()) return;
     frame = requestAnimationFrame(tick);
   }
   function tick(now) {
     frame = 0;
     const dt = last === null ? 0 : now - last;
     last = now;
-    if (exiting) exitTime = Math.min(warp, exitTime + dt);
-    else time += dt;
+    time += dt;
     if (time >= formation) intro.classList.remove('forming');
     draw(Math.min(dt, 80));
-    if (exiting) {
-      intro.style.opacity = 1 - limit((exitTime / warp - .25) / .75, 0, 1) ** 1.4;
-      if (exitTime >= warp) { finish(); return; }
-    }
     schedule();
   }
-  function finish() {
-    if (entered) return;
-    entered = true; stop(); events.abort(); observer.disconnect(); sizeObserver.disconnect();
-    painter?.dispose();
-    try { sessionStorage.setItem(visitKey, '1'); } catch {}
-    try { history.replaceState({...history.state, seenYohanan:true}, ''); } catch {}
-    intro.close(); intro.remove();
-    document.querySelector('#main')?.focus({preventScroll:true});
-  }
-  function crossfade() {
-    stop();
-    if (!intro.animate) { finish(); return; }
-    const fade = intro.animate([{opacity:getComputedStyle(intro).opacity}, {opacity:0}], {duration:180, fill:'forwards'});
-    fade.onfinish = finish;
-  }
-  function enter() {
-    if (exiting || entered) return;
-    exiting = true; pointer = null; last = null;
-    intro.classList.add('leaving');
-    if (!painter || paused || reduced.matches || forcedColors.matches) crossfade();
-    else schedule();
-  }
   function syncPause() {
-    motion.hidden = !painter || reduced.matches || forcedColors.matches;
+    motion.hidden = !painter || sitePaused() || reduced.matches || forcedColors.matches;
     const label = paused ? 'Resume particles' : 'Pause particles';
     motion.setAttribute('aria-label', label);
     motion.title = label;
-    if (paused || reduced.matches || forcedColors.matches) {
+    if (paused || sitePaused() || reduced.matches || forcedColors.matches) {
       stop();
-      if (reduced.matches || forcedColors.matches) {
+      if (sitePaused() || reduced.matches || forcedColors.matches) {
         time = Math.max(time, formation); pointer = null;
         intro.classList.remove('forming'); draw(0);
       }
-      if (exiting) crossfade();
     } else schedule();
   }
   listen(motion, 'click', event => {
     event.stopPropagation();
-    if (exiting) return;
     paused = !paused; pointer = null; syncPause();
   });
-  listen(intro, 'click', event => {
-    if (!event.target.closest('.intro-motion') && !window.getSelection()?.toString()) enter();
-  });
-  listen(intro, 'keydown', event => {
-    if (event.target.closest('button')) return;
-    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); enter();}
-  });
-  listen(intro, 'cancel', event => {event.preventDefault(); enter();});
   listen(intro, 'pointermove', event => {
-    if (event.pointerType !== 'touch' && !paused) pointer = {x:event.clientX,y:event.clientY};
+    if (event.pointerType !== 'touch' && !paused) {
+      const rect = intro.getBoundingClientRect();
+      pointer = {x:event.clientX - rect.left, y:event.clientY - rect.top};
+    }
   });
   listen(intro, 'pointerleave', () => {pointer = previousPointer = null;});
   listen(document, 'visibilitychange', () => {if (document.hidden) stop(); else schedule();});
+  new MutationObserver(syncPause).observe(document.body, {attributes:true, attributeFilter:['class']});
   listen(reduced, 'change', syncPause);
   listen(forcedColors, 'change', syncPause);
   listen(canvas, 'webglcontextlost', () => {
     stop(); painter = null; intro.classList.remove('has-particles','forming'); motion.hidden = true;
-    if (exiting) crossfade();
   });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

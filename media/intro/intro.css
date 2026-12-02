@@ -1,77 +1,30 @@
-.name-intro {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: #fff;
-  color: #191919;
-  text-align: center;
-  isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
+/* The wordmark shares the opening screen with the two portfolio entry points. */
+.name-intro { position:relative; isolation:isolate; width:100%; height:142px; overflow:hidden; text-align:center; }
+.name-intro canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#intro-word { position:absolute; top:43%; left:50%; transform:translate(-50%,-50%); margin:0; white-space:nowrap; font:500 clamp(42px,6.9vw,105px)/1 Arial,sans-serif; letter-spacing:.04em; }
+.name-intro.has-particles #intro-word { color:transparent; }
+#intro-meaning { position:absolute; bottom:0; inset-inline:2.6rem; margin:0; font:400 13px/1.4 Inter,sans-serif; }
+.intro-motion { position:absolute; right:0; bottom:0; width:36px; height:36px; color:#555; }
+.intro-motion span { display:inline-block; height:10px; width:8px; border-inline:2px solid; }
+.intro-motion[aria-label="Resume particles"] span { height:0;width:0;border:5px solid transparent;border-right:0;border-left:8px solid; }
+.wallet-page .reactor-backdrop { opacity:.58; }
+.wallet-byline { display:flex; align-items:center; gap:12px; margin-top:24px; }
+.wallet-byline img { border:1px solid #ccc; border-radius:6px; }
+.wallet-heading #wallet-title { font-size:clamp(32px,3.4vw,54px); }
+.wallet-page .wallet-heading .overview-link { background:linear-gradient(155deg,#363636,#111 48%,#080808); border:1px solid #666; border-radius:99px; color:white; padding:14px 25px; box-shadow:inset 0 1px 4px #fff5,inset 0 -3px 6px #ffffff15,0 4px 10px #0002; font-weight:650; text-shadow:none; }
+.wallet-page .wallet-heading .overview-link:is(:hover,:focus-visible) { border-color:#aaa; box-shadow:inset 0 1px 5px #fff8,0 4px 10px #0002; }
+.wallet-heading .overview-link:focus-visible { outline:2px solid #222; outline-offset:4px; }
+@media(max-width:760px) {
+  .name-intro {height:85px} #intro-word {font-size:12vw} #intro-meaning {font-size:11px; inset-inline:1.8rem}
+  .wallet-byline {margin-top:12px} .wallet-byline img {width:40px;height:40px}
+  .wallet-page .wallet-landing {gap:.5rem;padding-top:0}
+  .wallet-heading #wallet-title {font-size:30px}
+  .wallet-heading .wallet-intro {font-size:15px;line-height:1.4}
+  .wallet-page .wallet-heading .overview-link {padding:12px 21px;margin-top:12px}
+  .wallet-page .wallet-display {padding:0;min-height:0}
+  .wallet-display .gf-root {width:min(100%,230px)}
+  .wallet-display:has(.gf-root[data-open]) {padding-top:4.5rem}
 }
-.name-intro::backdrop { background: transparent; }
-body:has(.name-intro[open]) { overflow: hidden; }
-.name-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#intro-word {
-  position: absolute;
-  top: 48%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font: 500 clamp(1rem, 15.6vw, 15rem)/1 Arial, sans-serif;
-  letter-spacing: .04em;
-  outline: none;
-  user-select: none;
-}
-.name-intro.has-particles #intro-word { color: transparent; }
-#intro-meaning, .intro-enter {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  transition: opacity .45s ease;
-}
-#intro-meaning {
-  top: max(67%, calc(48% + min(9vw, 8.5rem)));
-  width: min(88%, 48rem);
-  font-size: clamp(.86rem, 1.55vw, 1.45rem);
-  font-weight: 400;
-  letter-spacing: .04em;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-.intro-enter {
-  transition-delay: .18s;
-  top: max(82%, calc(48% + min(9vw, 8.5rem) + 2.5rem));
-  min-height: 44px;
-  padding: .5rem .85rem;
-  color: #525252;
-  font-size: clamp(.8rem, 1.05vw, 1rem);
-  letter-spacing: .16em;
-  white-space: nowrap;
-}
-.name-intro.forming #intro-meaning,
-.name-intro.forming .intro-enter:not(:focus-visible) { opacity: 0; transition: none; }
-.name-intro .intro-motion { position: absolute; right: max(1rem, env(safe-area-inset-right)); bottom: max(.7rem, env(safe-area-inset-bottom)); width: 44px; height: 44px; color: #666; }
-.intro-motion span { display: inline-block; width: 10px; height: 15px; border-inline: 2px solid; }
-.intro-motion[aria-label="Resume particles"] span { width: 0; height: 0; border: 0; border-block: 6px solid transparent; border-left: 9px solid; }
-html.cursor-visible .name-intro, html.cursor-visible .name-intro * { cursor: auto !important; }
-html.cursor-visible .name-intro button { cursor: pointer !important; }
-.name-intro.leaving :is(#intro-meaning, .intro-enter, .intro-motion) { opacity: 0; transition: opacity .14s; }
-@media (max-width: 600px) and (orientation: portrait) {
-  #intro-meaning { top: calc(48% + 12vw); }
-  .intro-enter { top: calc(48% + 12vw + 4.5rem); }
-}
-@media (max-height: 400px) {
-  #intro-word { top: 38%; font-size: min(16vw, 28vh); }
-  #intro-meaning { top: 61%; }
-  .intro-enter { top: 78%; }
-}
-@media (forced-colors: active) {
-  .name-intro canvas { visibility: hidden; }
-  .name-intro.has-particles #intro-word { color: CanvasText; }
+@media(forced-colors:active) {
+ .name-intro canvas {visibility:hidden} .name-intro.has-particles #intro-word {color:CanvasText}
 }

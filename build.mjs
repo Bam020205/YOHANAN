@@ -91,7 +91,12 @@ const pages = [
     const sections = nav.filter(([path]) => path);
     return `<section class="wallet-landing" aria-labelledby="wallet-title">
       <header class="wallet-heading">
-        <p class="eyebrow">Abram Seneca</p>
+        <div class="name-intro" id="name-intro">
+          <canvas aria-hidden="true"></canvas><p id="intro-word">YOHANAN</p>
+          <p id="intro-meaning">Hebrew given name meaning “YHWH is gracious”</p>
+          <button type="button" class="intro-motion" aria-label="Pause particles" hidden><span aria-hidden="true"></span></button>
+        </div>
+        <p class="eyebrow wallet-byline"><img src="${root}media/portraits/headshot.webp" alt="" width="48" height="48">Abram Seneca</p>
         ${blurHeading(settings.homeHeadline, { level: 1, id: 'wallet-title' })}
         <p class="wallet-intro">${html(settings.homeBio)}</p>
         ${settings.signature ? `<p class="wallet-signature">${html(settings.signature)}</p>` : ''}
@@ -101,19 +106,12 @@ const pages = [
     </section>`;
   }],
   ['overview', 'Portfolio overview', 'Computer Science student at Cavite State University. Explore selected robotics and software projects.', (root) => `
-    <section class="portrait-stage">
-      <div class="portrait-layout wrap">
-        <p class="stage-meta eyebrow">${html(settings.discipline)} <span>/</span> ${html(settings.location)}</p>
-        <button type="button" class="motion-toggle stage-motion" hidden>Pause motion</button>
-        ${blurHeading('Abram Seneca', { level: 1, label: name })}
-        <div class="portrait-layer"><svg viewBox="0 0 850 842" role="img" aria-label="Abram smiling and lifting his glasses">
-          <defs><clipPath id="silhouette"><path d="M257 842 Q267 820 263 811 L281 681 Q297 548 274 462 Q197 439 179 397 Q151 348 230 289 L253 275 Q297 247 337 207 L346 167 Q348 154 385 151 Q399 152 404 162 L407 159 Q426 108 477 89 Q515 80 539 98 L543 115 Q597 120 594 180 Q601 204 572 231 Q571 266 555 281 L528 305 L520 330 Q529 341 532 361 Q534 374 583 393 L617 416 Q631 447 641 483 L636 536 L719 513 L728 520 L656 608 Q671 644 672 678 Q669 725 637 732 Q601 743 579 694 L561 715 L562 794 Q559 814 580 842 Z M300 337 Q319 306 343 265 L402 222 Q402 244 418 253 L421 305 Q402 299 403 320 L394 323 L392 330 L359 340 Q326 327 300 337 Z" clip-rule="evenodd"/></clipPath></defs>
-          <image href="${root}media/portrait.jpg" width="850" height="842" clip-path="url(#silhouette)"/>
-        </svg></div>
-        <div class="stage-copy"><p>${html(settings.headline)}</p><a class="text-link" href="#fieldwork">Explore my work ${arrow('down')}</a></div>
-        <a class="portrait-credit" href="${pageUrl(root,'about')}">About Abram</a>
-      </div>
-    </section>
+    <header class="portrait-cover cover-overview">
+      <div class="cover-meta"><span>Portfolio overview</span><span>${html(settings.location)}</span></div>
+      <h1 class="cover-title"><span>Abram</span> <span>Seneca</span></h1>
+      <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
+      <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ↘</a>
+    </header>
     ${views(root).photoMarquee(slides)}
     <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
       <div class="wrap reveal"><p class="eyebrow">${html(settings.focus)}</p><p>${html(settings.introduction)}</p></div>
@@ -123,8 +121,12 @@ const pages = [
     </section>` : ''}
     ${views(root).communityFeature(community)}`],
   ['about', 'About', 'Education, interests, and skills.', (root) => `
-    <header class="wrap about-head"><div><p class="eyebrow kicker">About</p>${blurHeading(['Abram John','R. Seneca'], { level: 1 })}<p class="lede">${html(settings.aboutHeadline)}</p></div>
-      <figure class="bio-photo"><img src="${root}media/abram-about.webp" width="1040" height="1560" alt="Abram smiling in glasses and a striped shirt, holding a laptop" fetchpriority="high"></figure></header>
+    <header class="portrait-cover cover-about">
+      <div class="cover-meta"><span>About</span><span>Philippines</span></div>
+      <h1 class="cover-title">About</h1>
+      <img class="cover-subject" src="${root}media/portraits/about.webp" alt="Abram smiling in profile" fetchpriority="high">
+      <p class="cover-caption">Abram John R. Seneca<em>${html(settings.aboutHeadline)}</em></p>
+    </header>
     <section class="light-section section">
       <div class="wrap bio">
       <div>
@@ -137,7 +139,12 @@ const pages = [
       </div>
     </section>`],
   ['projects', 'Projects', 'Selected projects and case studies.', (root) => `
-    ${heading('Selected work', 'Projects', 'A collection of my projects, with notes on the ideas, tools, and work behind each one.')}
+    <header class="portrait-cover cover-projects">
+      <div class="cover-meta"><span>Selected work</span><span>Abram Seneca</span></div>
+      <h1 class="cover-title">Projects</h1>
+      <img class="cover-subject" src="${root}media/portraits/projects.webp" alt="Abram wearing a jacket and holding up a peace sign" fetchpriority="high">
+      <p class="cover-caption">Java applications, databases &amp; robotics.</p>
+    </header>
     <section class="section light-section" aria-label="Project index"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></section>`],
   ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
     root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
@@ -225,14 +232,7 @@ for (const [route, title, description, render, story] of pages) {
   ${story ? `<script src="${root}journal/share.js" defer></script>` : ''}<script src="${root}site.js" defer></script>
   <script src="${root}visits.js" defer></script>
 </head>
-<body id="top" class="${route === 'overview' ? 'front-page' : route ? 'interior' : 'wallet-page'}">${route === '' ? `
-  <dialog class="name-intro" id="name-intro" aria-labelledby="intro-word" aria-describedby="intro-meaning">
-    <canvas aria-hidden="true"></canvas>
-    <h1 id="intro-word" tabindex="-1" autofocus>YOHANAN</h1>
-    <p id="intro-meaning">Hebrew given name meaning “YHWH is gracious”</p>
-    <button type="button" class="intro-enter" aria-label="Enter the portfolio">click anywhere</button>
-    <button type="button" class="intro-motion" aria-label="Pause particles" title="Pause particles" hidden><span aria-hidden="true"></span></button>
-  </dialog>` : ''}
+<body id="top" class="${route === 'overview' ? 'front-page' : route ? 'interior' : 'wallet-page'}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead wrap">
     <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">as</a>
