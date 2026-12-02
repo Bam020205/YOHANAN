@@ -59,14 +59,15 @@
       // Most grains hold the ink core. A lighter population feathers the strokes.
       const feather = random() < .41 ? random() ** 2 * 42 : random() ** 4 * 3;
       const angle = random() * Math.PI * 2;
-      const distance = .065 + random() ** .8 * .49;
+      const edge = Math.floor(random() * 4);
+      const along = random();
       const haloDistance = floating ? 24 + random() * 112 : 0;
       return {
         field, floating,
         x: field ? random() : x + feather * (.45 + random() * .9) + Math.cos(angle) * haloDistance,
         y: field ? random() : y - feather * (.55 + random() * .7) + Math.sin(angle) * haloDistance,
         feather, phase: random() * Math.PI * 2, seed: random(),
-        fromX: Math.cos(angle) * distance, fromY: Math.sin(angle) * distance,
+        edge, along,
         spread: random() * 2 - 1, depth: .55 + random() * 1.4,
         size: (.85 + random() * 1.8) * (feather > 10 ? .72 : 1),
         alpha: floating ? .19 + random() * .27 : (.52 + random() * .47) * (1 - feather / 63),
@@ -165,9 +166,14 @@
       const wander = p.drift * (p.field ? 1 : scale);
       const driftX = wander * (Math.sin(phase) + .34 * Math.cos(phase * .69 + p.seed * 8));
       const driftY = wander * (.82 * Math.cos(phase * .87 + p.phase) + .26 * Math.sin(phase * 1.43));
-      let x = (p.field ? p.x * width : centerX + p.x * scale + p.fromX * width * loose) + driftX;
-      let y = (p.field ? p.y * height : centerY + p.y * scale + p.fromY * height * loose) + driftY;
-      if (!p.field && loose > .001) y += Math.sin(progress * Math.PI + p.phase) * height * .045 * loose;
+      let x = (p.field ? centerX + (p.x - .5) * introWidth : centerX + p.x * scale) + driftX;
+      let y = (p.field ? centerY + (p.y - .5) * introHeight : centerY + p.y * scale) + driftY;
+      if (loose > 0) {
+        const fromX = p.edge === 0 ? -24 : p.edge === 1 ? width + 24 : p.along * width;
+        const fromY = p.edge === 2 ? -24 : p.edge === 3 ? height + 24 : p.along * height;
+        x += (fromX - x) * loose;
+        y += (fromY - y) * loose + Math.sin(progress * Math.PI) * height * .08 * p.spread;
+      }
 
       p.wakeX *= wakeDecay;
       p.wakeY *= wakeDecay;
@@ -199,18 +205,28 @@
     previousPointer = brush;
     painter.draw();
   }
+  let introWidth, introHeight;
+  function dockCanvas() {
+    if (canvas.parentNode === intro) return;
+    canvas.classList.remove('intro-flight');
+    intro.prepend(canvas);
+    pointer = null;
+    resize();
+  }
   let mask;
   function resize() {
     if (!painter) return;
     const rect = intro.getBoundingClientRect();
-    width = rect.width; height = rect.height;
+    introWidth = rect.width; introHeight = rect.height;
+    const surface = canvas.getBoundingClientRect();
+    width = surface.width; height = surface.height;
     if (!width || !height) return;
     ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     const word = title.getBoundingClientRect();
-    centerX = word.left - rect.left + word.width / 2;
-    centerY = word.top - rect.top + word.height / 2;
+    centerX = word.left - surface.left + word.width / 2;
+    centerY = word.top - surface.top + word.height / 2;
     scale = word.width / mask.width;
     previousPointer = null;
     if (letterCount !== (window.innerWidth < 660 ? 4600 : 12000)) makeParticles(mask);
@@ -229,7 +245,9 @@
     const dt = last === null ? 0 : now - last;
     last = now;
     time += dt;
-    if (time >= formation) intro.classList.remove('forming');
+    if (time >= formation && canvas.parentNode !== intro) {
+      intro.classList.remove('forming'); dockCanvas();
+    }
     draw(Math.min(dt, 80));
     schedule();
   }
@@ -242,7 +260,7 @@
       stop();
       if (sitePaused() || reduced.matches || forcedColors.matches) {
         time = Math.max(time, formation); pointer = null;
-        intro.classList.remove('forming'); draw(0);
+        intro.classList.remove('forming'); dockCanvas(); draw(0);
       }
     } else schedule();
   }
@@ -252,7 +270,7 @@
   });
   listen(intro, 'pointermove', event => {
     if (event.pointerType !== 'touch' && !paused) {
-      const rect = intro.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       pointer = {x:event.clientX - rect.left, y:event.clientY - rect.top};
     }
   });
@@ -262,7 +280,7 @@
   listen(reduced, 'change', syncPause);
   listen(forcedColors, 'change', syncPause);
   listen(canvas, 'webglcontextlost', () => {
-    stop(); painter = null; intro.classList.remove('has-particles','forming'); motion.hidden = true;
+    stop(); painter = null; dockCanvas(); intro.classList.remove('has-particles','forming'); motion.hidden = true;
   });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -271,11 +289,17 @@
   const sizeObserver = new ResizeObserver(resize);
   observer.observe(intro);
   sizeObserver.observe(intro);
+  listen(window, 'resize', resize);
+  listen(window, 'scroll', () => { if (canvas.parentNode !== intro) resize(); });
   try {
     const gl = canvas.getContext('webgl', {alpha:true, antialias:false, premultipliedAlpha:true, depth:false, stencil:false});
     if (gl) {
       mask = sampleWord(); painter = renderer(gl);
       time = reduced.matches || paused || forcedColors.matches ? formation : 0;
+      if (time < formation && !sitePaused()) {
+        canvas.classList.add('intro-flight');
+        document.body.append(canvas);
+      }
       resize(); intro.classList.add('has-particles');
       intro.classList.toggle('forming', time < formation);
     }

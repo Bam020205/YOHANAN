@@ -109,6 +109,7 @@ const pages = [
     <header class="portrait-cover cover-overview">
       <div class="cover-meta"><span>Portfolio overview</span><span>${html(settings.location)}</span></div>
       <h1 class="cover-title"><span>Abram</span> <span>Seneca</span></h1>
+      <p class="cover-sentence">I learn by making things.</p>
       <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
       <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ↘</a>
     </header>
@@ -124,6 +125,7 @@ const pages = [
     <header class="portrait-cover cover-about">
       <div class="cover-meta"><span>About</span><span>Philippines</span></div>
       <h1 class="cover-title">About</h1>
+      <p class="cover-sentence">I stay curious.</p>
       <img class="cover-subject" src="${root}media/portraits/about.webp" alt="Abram smiling in profile" fetchpriority="high">
       <p class="cover-caption">Abram John R. Seneca<em>${html(settings.aboutHeadline)}</em></p>
     </header>
@@ -142,6 +144,7 @@ const pages = [
     <header class="portrait-cover cover-projects">
       <div class="cover-meta"><span>Selected work</span><span>Abram Seneca</span></div>
       <h1 class="cover-title">Projects</h1>
+      <p class="cover-sentence">I build what I wish I had.</p>
       <img class="cover-subject" src="${root}media/portraits/projects.webp" alt="Abram wearing a jacket and holding up a peace sign" fetchpriority="high">
       <p class="cover-caption">Java applications, databases &amp; robotics.</p>
     </header>
@@ -149,7 +152,13 @@ const pages = [
   ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
     root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
   ['experience', 'Experience', 'Student organizations, volunteering, training, and academic achievements.', (root) => `
-    ${heading('Campus &amp; community', 'Experience', 'Student organizations, volunteering, and learning beyond the classroom.')}
+    <header class="portrait-cover cover-experience">
+      <div class="cover-meta"><span>Campus &amp; community</span><span>Abram Seneca</span></div>
+      <h1 class="cover-title">Experience</h1>
+      <p class="cover-sentence">I learn by showing up.</p>
+      <img class="cover-subject" src="${root}media/portraits/experience.webp" alt="Abram adjusting his glasses and holding a tablet" fetchpriority="high">
+      <p class="cover-caption">Student organizations, volunteering, and learning beyond the classroom.</p>
+    </header>
     ${experiences.length ? views(root).experiencesPage(experiences) : '<p class="wrap section">Experience updates will appear here.</p>'}`],
   ['certifications', 'Certifications', 'Course accomplishments and certificates of attendance and participation.', (root) => `
     ${heading('Coursework &amp; participation', 'Certifications', 'Course accomplishments, workshop attendance, and event participation.')}
