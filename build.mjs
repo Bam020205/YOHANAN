@@ -135,12 +135,12 @@ const pages = [
       <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ${arrow('down-right')}</a>
     </header>
     ${editorialIntro('Portfolio overview', settings.focus, settings.introduction)}
-    ${selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">
-      ${blurHeading('Selected projects', { level: 2, id: 'selected-title' })}${views(root).projectGrid(selected, true)}
-    </section>` : ''}
     ${slides.length ? `<section class="photo-archive" aria-labelledby="archive-title"><header><h2 id="archive-title">Photo archive</h2><span>Campus &amp; community</span></header>
       <div class="archive-fallback">${slides.map(slide => views(root).slideCard(slide)).join('')}</div>
       <div id="archive-stage"></div><script src="${root}media/photo-archive.js" defer></script></section>` : ''}
+    ${selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">
+      ${blurHeading('Selected projects', { level: 2, id: 'selected-title' })}${views(root).projectGrid(selected, true)}
+    </section>` : ''}
     ${views(root).communityFeature(community)}`],
   ['about', 'About', 'Education, interests, and skills.', (root) => `
     <header class="portrait-cover cover-about">

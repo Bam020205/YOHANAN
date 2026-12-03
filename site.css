@@ -563,3 +563,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
  .editorial-page:not(.motion-off) .cover-subject {animation:editorial-arrival 1s var(--ease) both}
  @keyframes editorial-arrival {from {opacity:0;translate:0 10px} to {opacity:1;translate:0 0}}
 }
+
+@media (max-width:699px) {
+  .photo-archive .ffl-code {display:none}
+  .photo-archive .ffl-cap {grid-template-columns:minmax(0,1fr)}
+}
