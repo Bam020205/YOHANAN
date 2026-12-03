@@ -379,7 +379,7 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
       observer.unobserve(entry.target);
     }
   }, { threshold: .08 });
-  document.querySelectorAll('.reveal').forEach((element) => {
+  document.querySelectorAll('.reveal,.editorial-content .bio p,.editorial-content .work-label,.editorial-content .text-link').forEach((element) => {
     if (element.getBoundingClientRect().top >= innerHeight) observer.observe(element);
   });
 }
@@ -472,28 +472,111 @@ motionButtons.forEach(button => button.addEventListener('click', () => {
   try { sessionStorage.setItem('portfolio-motion', paused ? 'paused' : 'on'); } catch {}
   syncMotion();
 }));
-const statementWords = introduction?.querySelectorAll('.statement-words span');
+const scrollCover = document.querySelector('.portrait-cover');
+const clampProgress = value => Math.max(0, Math.min(1, value));
+const experienceBands = document.querySelector('.experience-groups');
+const experienceSections = experienceBands ? [...experienceBands.querySelectorAll(':scope > section')] : [];
+let guide, guideLinks;
+if (experienceSections.length) {
+  guide = document.createElement('nav');
+  guide.className = 'experience-guide';
+  guide.setAttribute('aria-label', 'Experience sections');
+  guideLinks = experienceSections.map(section => {
+    const heading = section.querySelector('h2');
+    const link = document.createElement('a');
+    link.href = '#' + heading.id;
+    link.textContent = heading.getAttribute('aria-label') || heading.textContent;
+    guide.append(link);
+    return link;
+  });
+  const groups = document.createElement('div');
+  groups.className = 'experience-list';
+  groups.append(...experienceSections);
+  experienceBands.append(guide, groups);
+}
+const trace = document.querySelector('.editorial-content .work-grid, .bio .entries');
+const stops = trace ? [...trace.children] : [];
+let route, head, routeLength;
+if (stops.length) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','scroll-trace');
+  svg.setAttribute('aria-hidden','true');
+  route = document.createElementNS(svg.namespaceURI,'path');
+  head = document.createElementNS(svg.namespaceURI,'circle');
+  head.setAttribute('r','3');
+  svg.append(route, head);
+  trace.prepend(svg);
+}
+function measureRoute() {
+  if (!route) return;
+  const base = trace.getBoundingClientRect();
+  const points = stops.map(stop => {
+    const box = stop.getBoundingClientRect();
+    return [Math.max(5, box.left-base.left-9), box.top-base.top+12];
+  });
+  let d = 'M '+points[0][0]+' 0';
+  let previousX = points[0][0];
+  for (const [x,y] of points) {
+    if (x !== previousX) d += ' V '+Math.max(1,y-16)+' H '+x;
+    d += ' V '+y;
+    previousX = x;
+  }
+  route.setAttribute('d',d);
+  routeLength = route.getTotalLength();
+  route.style.strokeDasharray = String(routeLength);
+}
+function updateEditorialMotion() {
+  if (!introduction) return;
+  const active = moving();
+  const focusY = innerHeight * .57;
+  const statementTop = introduction.getBoundingClientRect().top;
+  const wipe = active ? clampProgress((.89 * innerHeight - statementTop) / (.56 * innerHeight)) : 1;
+  introduction.style.setProperty('--wipe', (100 * (1-wipe))+'%');
+  const exit = active ? clampProgress(-scrollCover.getBoundingClientRect().top / scrollCover.offsetHeight) : 0;
+  scrollCover.style.setProperty('--lift', (-24*exit)+'px');
+  scrollCover.style.setProperty('--cover-ink', String(1-.36*exit));
+  reactor.style.setProperty('--back-drift', (exit*18)+'px');
+  if (route && routeLength) {
+    const first = stops[0].getBoundingClientRect(), last = stops.at(-1).getBoundingClientRect();
+    const progress = active ? clampProgress((focusY-first.top)/Math.max(1,last.top+Math.min(150,last.height)-first.top)) : 1;
+    route.style.strokeDashoffset = String((1-progress)*routeLength);
+    const point = route.getPointAtLength(progress*routeLength);
+    head.setAttribute('cx',point.x); head.setAttribute('cy',point.y);
+    for (const stop of stops) stop.classList.toggle('stop-reached', !active || stop.getBoundingClientRect().top <= focusY);
+  }
+  if (guide) {
+    let index = 0;
+    experienceSections.forEach((section,i) => {if (section.getBoundingClientRect().top <= focusY) index = i;});
+    guideLinks.forEach((link,i) => {
+      if (i===index) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+    });
+    guide.dataset.position = (index+1)+' / '+guideLinks.length;
+    guide.style.setProperty('--progress', (index+1)/guideLinks.length);
+  }
+}
+
 let pendingScroll = false;
 function updateScroll() {
   pendingScroll = false;
-  if (statementWords?.length) {
-    const top = introduction.getBoundingClientRect().top;
-    const progress = moving() ? Math.max(0, Math.min(1, (.88 * innerHeight - top) / (.58 * innerHeight))) : 1;
-    statementWords.forEach((word, index) => {
-      const fill = Math.max(0, Math.min(1, (progress * (statementWords.length + 2) - index) / 3));
-      const light = Math.round(111 + 133 * fill);
-      word.style.color = `rgb(${light},${light},${light})`;
-    });
-  }
+  updateEditorialMotion();
   if (stage && window.scrollY < stage.offsetHeight + 200) {
     const offset = moving() ? window.scrollY : 0;
     stage.style.setProperty('--portrait-y', Math.min(offset * .1,55) + 'px');
     stage.style.setProperty('--type-y', Math.min(offset * .2,105) + 'px');
   }
 }
-if (stage || introduction) window.addEventListener('scroll', () => {
+function scheduleScroll() {
   if (!pendingScroll) { pendingScroll = true; requestAnimationFrame(updateScroll); }
-}, { passive:true });
+}
+if (stage || introduction) {
+  window.addEventListener('scroll', scheduleScroll, {passive:true});
+  window.addEventListener('resize', scheduleScroll);
+}
+if (trace) {
+  const observeSize = new ResizeObserver(() => { measureRoute(); scheduleScroll(); });
+  observeSize.observe(trace);
+  stops.forEach(stop => observeSize.observe(stop));
+}
 motionPreference.addEventListener('change',syncMotion);
 syncMotion();
 

@@ -1,7 +1,7 @@
 import { build as bundle } from 'esbuild';
 import { glassWallet } from './glass-wallet.mjs';
 import { escape as html, newest, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
-import { entries, journalPages } from './journal.mjs';
+import { entries, journalPages, campusFeature } from './journal.mjs';
 import { buildStoryCards } from './scripts/build-story-cards.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -26,7 +26,7 @@ writeFileSync(new URL('./journal/feed.xml', import.meta.url),
 const records = JSON.parse(readFileSync(new URL('./content/portfolio.json', import.meta.url), 'utf8'));
 const { settings, experiences } = records;
 const projects = [...records.projects].sort(newest);
-const { selected, community, slides } = portfolioSelection(projects, experiences);
+const { selected, slides } = portfolioSelection(projects, experiences);
 const journalRoutes = new Set(journalPages.map(([route]) => route));
 const email = html(settings.email);
 const arrow = (direction = 'out') => `<svg class="arrow arrow-${direction}" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 16 16 4M5 4h11v11"/></svg>`;
@@ -37,7 +37,7 @@ const socialLinks = (wallet = false) => settings.socials?.map(({label, url}) => 
 }).join('') || '';
 const editorialIntro = (label, focus, statement) => `<div class="overview-rail"><span>${html(label)}</span><a href="#fieldwork">Scroll down ↓</a><span>${html(settings.location)}</span></div>
     <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
-      <div class="wrap reveal"><p class="eyebrow">${html(focus)}</p><p class="statement-words">${statement.trim().split(/\s+/).map(word => `<span>${html(word)}</span>`).join(' ')}</p></div>
+      <div class="wrap reveal"><p class="eyebrow">${html(focus)}</p><p class="statement-words">${html(statement)}<span class="wipe-ink" aria-hidden="true">${html(statement)}</span></p></div>
     </section>`;
 const nav = [['', 'Home'], ['about', 'About'], ['projects', 'Projects'], ['experience', 'Experience'], ['certifications', 'Certifications'], ['journal', 'Journal'], ['contact', 'Contact']];
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
@@ -141,7 +141,7 @@ const pages = [
     ${selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">
       ${blurHeading('Selected projects', { level: 2, id: 'selected-title' })}${views(root).projectGrid(selected, true)}
     </section>` : ''}
-    ${views(root).communityFeature(community)}`],
+    ${campusFeature(root, entries)}`],
   ['about', 'About', 'Education, interests, and skills.', (root) => `
     <header class="portrait-cover cover-about">
       <div class="cover-meta"><span>About</span><span>Philippines</span></div>

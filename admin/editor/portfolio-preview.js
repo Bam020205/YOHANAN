@@ -25,7 +25,7 @@ function portfolioPreview(collection, { entry, getAsset }) {
   ];
   const projects = merged('projects'),
     experiences = merged('experiences');
-  const { selected, community, slides } = portfolioSelection(projects, experiences);
+  const { selected, slides } = portfolioSelection(projects, experiences);
   const views = portfolioViews({
     asset: (path) => {
       if (!path || !path.startsWith('/media/')) return '';
@@ -40,9 +40,7 @@ function portfolioPreview(collection, { entry, getAsset }) {
     projectExists: (slug) => projects.some((p) => p.slug === slug),
   });
   const isProject = collection === 'projects';
-  const feature = isProject
-    ? selected.includes(draft) && views.projectGrid([draft], true)
-    : community === draft && views.communityFeature(draft);
+  const feature = isProject && selected.includes(draft) && views.projectGrid([draft], true);
   const ownSlides = slides.filter((slide) => slide.entry === draft);
   const section = (label, markup) =>
     `<section class="preview-part"><h2 class="preview-label">${label}</h2>${markup}</section>`;

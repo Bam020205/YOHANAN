@@ -20,7 +20,7 @@ function priority(a, b) {
 function portfolioSelection(projects, experiences) {
   const selected = projects
     .filter((p) => p.showOnOverview !== false)
-    .sort(priority)
+    .sort(newest)
     .slice(0, 2);
   const community = experiences.filter((e) => e.cover && e.showOnOverview !== false).sort(priority)[0];
   const slides = [];

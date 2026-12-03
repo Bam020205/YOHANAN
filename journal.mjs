@@ -54,6 +54,18 @@ export function parseEntry(source, slug) {
 }
 const dir=new URL('./journal/entries/', import.meta.url);
 export const entries=(existsSync(dir) ? readdirSync(dir) : []).filter(file=>file.endsWith('.md')).map(file=>parseEntry(readFileSync(new URL(file,dir),'utf8'),file.slice(0,-3))).sort((a,b)=>b.stamp-a.stamp||a.slug.localeCompare(b.slug));
+export function latestCampusArticle(published) {
+  return published.find(article => ['event', 'campus life'].includes(article.category.trim().toLowerCase()));
+}
+export function campusFeature(root, published) {
+  const article = latestCampusArticle(published);
+  if (!article) return '';
+  const href = root + 'journal/' + encodeURIComponent(article.slug) + '/index.html';
+  return `<section class="section wrap feature community" aria-labelledby="home-event">
+    <figure class="reveal"><a href="${href}"><img loading="lazy" src="${picture(root,article.cover)}" alt="${escape(article.alt)}"></a></figure>
+    <div class="feature-copy reveal"><p class="eyebrow">Yohanan Times · ${escape(article.category)}</p>
+    <h2 id="home-event">${escape(article.title)}</h2><p>${escape(article.storyExcerpt)}</p><a class="text-link" href="${href}">Read the journal entry</a></div></section>`;
+}
 const picture=(root,path)=>escape(root+path.slice(1).split('/').map(encodeURIComponent).join('/'));
 const edition=(root,small=false)=>`<span class="edition${small?' edition-small':''}"><img class="journal-nameplate" src="${root}media/yohanan-times.svg" alt="Yohanan Times"> <i>- The Good Apple</i></span>`;
 const category=e=>`<div class="story-category">${escape(e.category)}</div>`;
