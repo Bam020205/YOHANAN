@@ -20,12 +20,11 @@ if (typeof menu.showModal === 'function') {
     photo.alt = photos[nextPhoto];
   }
   const flash = menu.querySelector('.phone-flash');
-  const boot = menu.querySelector('.phone-boot');
   const clock = menu.querySelector('.phone-time');
   const date = menu.querySelector('.phone-date');
   const timeFormat = new Intl.DateTimeFormat(undefined, {hour:'numeric',minute:'2-digit'});
   const dateFormat = new Intl.DateTimeFormat(undefined, {weekday:'short',month:'short',day:'numeric'});
-  let clockTimer, bootTimer, photoTimer;
+  let clockTimer, photoTimer;
   let preview = null;
   function syncClock() {
     clearTimeout(clockTimer);
@@ -48,11 +47,6 @@ if (typeof menu.showModal === 'function') {
     home.querySelector('span').textContent = open ? 'Lock screen' : 'Open menu';
     if (focus) (open ? apps.querySelector('a') : home).focus({preventScroll:true});
   }
-  function finishBoot() {
-    boot.hidden = true;
-    lock.inert = false;
-    home.inert = false;
-  }
   function closePhone() {
     if (menu.open) menu.close();
   }
@@ -73,14 +67,10 @@ if (typeof menu.showModal === 'function') {
     try { dark = localStorage.getItem('portfolio-phone-theme') === 'dark'; } catch {}
     setTheme(dark);
     showApps(false, false);
-    const animateBoot = moving();
-    boot.hidden = !animateBoot;
-    lock.inert = home.inert = animateBoot;
     menu.showModal();
     preparePhoto();
     syncClock();
     toggle.setAttribute('aria-expanded','true');
-    if (animateBoot) bootTimer = setTimeout(finishBoot, 780);
   });
   light.addEventListener('click', () => {
     setTheme(screen.dataset.theme !== 'dark');
@@ -284,7 +274,7 @@ if (typeof menu.showModal === 'function') {
   screen.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    if (!boot.hidden || preview || transition) return;
+    if (preview || transition) return;
     if (screen.dataset.view === 'apps') {
       const bounds = screen.getBoundingClientRect();
       if (event.clientX - bounds.left <= 26 && !event.target.closest('button,a')) {
@@ -362,7 +352,7 @@ if (typeof menu.showModal === 'function') {
     touchStart = preview && event.touches.length === 1 ? event.touches[0] : null;
   }, {passive:true});
   screen.addEventListener('touchend', event => {
-    if (!touchStart || !boot.hidden || !apps.hidden) return;
+    if (!touchStart || !apps.hidden) return;
     const end = event.changedTouches[0];
     const dy = end.clientY - touchStart.clientY;
     if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(end.clientX - touchStart.clientX)) {
@@ -377,8 +367,6 @@ if (typeof menu.showModal === 'function') {
     clearTransition();
     resetCamera(false);
     clearTimeout(clockTimer);
-    clearTimeout(bootTimer);
-    finishBoot();
     toggle.setAttribute('aria-expanded','false');
   });
 }
@@ -484,13 +472,18 @@ motionButtons.forEach(button => button.addEventListener('click', () => {
   try { sessionStorage.setItem('portfolio-motion', paused ? 'paused' : 'on'); } catch {}
   syncMotion();
 }));
+const statementWords = introduction?.querySelectorAll('.statement-words span');
 let pendingScroll = false;
 function updateScroll() {
   pendingScroll = false;
-  if (introduction) {
-    const bottom = introduction.getBoundingClientRect().bottom;
-    const progress = moving() ? Math.max(0, Math.min(1, 1 - bottom / (innerHeight * .75))) : 0;
-    introduction.style.setProperty('--daylight', progress);
+  if (statementWords?.length) {
+    const top = introduction.getBoundingClientRect().top;
+    const progress = moving() ? Math.max(0, Math.min(1, (.88 * innerHeight - top) / (.58 * innerHeight))) : 1;
+    statementWords.forEach((word, index) => {
+      const fill = Math.max(0, Math.min(1, (progress * (statementWords.length + 2) - index) / 3));
+      const light = Math.round(111 + 133 * fill);
+      word.style.color = `rgb(${light},${light},${light})`;
+    });
   }
   if (stage && window.scrollY < stage.offsetHeight + 200) {
     const offset = moving() ? window.scrollY : 0;
@@ -498,7 +491,7 @@ function updateScroll() {
     stage.style.setProperty('--type-y', Math.min(offset * .2,105) + 'px');
   }
 }
-if (stage) window.addEventListener('scroll', () => {
+if (stage || introduction) window.addEventListener('scroll', () => {
   if (!pendingScroll) { pendingScroll = true; requestAnimationFrame(updateScroll); }
 }, { passive:true });
 motionPreference.addEventListener('change',syncMotion);

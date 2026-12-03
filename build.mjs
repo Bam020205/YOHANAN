@@ -1,3 +1,4 @@
+import { build as bundle } from 'esbuild';
 import { glassWallet } from './glass-wallet.mjs';
 import { escape as html, newest, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
 import { entries, journalPages } from './journal.mjs';
@@ -10,6 +11,10 @@ import { blurHeading } from './headings.mjs';
 import { socialIcon } from './social-icons.mjs';
 
 const name = 'Abram John R. Seneca';
+await bundle({
+  entryPoints: ['scripts/photo-archive.tsx'], outfile: 'media/photo-archive.js',
+  bundle: true, minify: true, define: {'process.env.NODE_ENV': '"production"'}
+});
 await buildStoryCards(entries);
 const journalURL = 'https://abramseneca.vercel.app/journal/';
 const feedItems = entries.map(entry => {
@@ -125,13 +130,16 @@ const pages = [
       <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
       <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ${arrow('down-right')}</a>
     </header>
-    ${views(root).photoMarquee(slides)}
+    <div class="overview-rail"><span>Portfolio overview</span><a href="#fieldwork">Scroll down ↓</a><span>${html(settings.location)}</span></div>
     <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
-      <div class="wrap reveal"><p class="eyebrow">${html(settings.focus)}</p><p>${html(settings.introduction)}</p></div>
+      <div class="wrap reveal"><p class="eyebrow">${html(settings.focus)}</p><p class="statement-words">${settings.introduction.trim().split(/\s+/).map(word => `<span>${html(word)}</span>`).join(' ')}</p></div>
     </section>
     ${selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">
       ${blurHeading('Selected projects', { level: 2, id: 'selected-title' })}${views(root).projectGrid(selected, true)}
     </section>` : ''}
+    ${slides.length ? `<section class="photo-archive" aria-labelledby="archive-title"><header><h2 id="archive-title">Photo archive</h2><span>Campus &amp; community</span></header>
+      <div class="archive-fallback">${slides.map(slide => views(root).slideCard(slide)).join('')}</div>
+      <div id="archive-stage"></div><script src="${root}media/photo-archive.js" defer></script></section>` : ''}
     ${views(root).communityFeature(community)}`],
   ['about', 'About', 'Education, interests, and skills.', (root) => `
     <header class="portrait-cover cover-about">
@@ -297,7 +305,7 @@ for (const [route, title, description, render, story] of pages) {
   <header class="masthead wrap">
     <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">as</a>
     <nav class="desktop-nav" aria-label="Main navigation">${navLinks}</nav>
-    <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden>Menu <span aria-hidden="true">+</span></button>
+    <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden><svg width="15" height="19" viewBox="0 0 16 21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="1" width="12" height="19" rx="3.4"/><path d="M6 3.6h4m-3.7 14h3.4" stroke-linecap="round"/></svg>Menu</button>
   </header>
   <dialog id="menu" aria-label="Portfolio phone">
     <div class="phone-screen" data-view="lock">
@@ -317,7 +325,6 @@ for (const [route, title, description, render, story] of pages) {
       <button class="phone-home" type="button"><span>Open menu</span><i aria-hidden="true"></i></button>
       <button type="button" class="phone-memory" aria-label="Camera preview. Return to lock screen" hidden><img data-src="${root}media/phone-camera-preview.jpg" alt="Camera view of a sunset together on the boat" draggable="false"></button>
       <div class="phone-flash" aria-hidden="true"></div>
-      <div class="phone-boot" hidden aria-hidden="true"><span>as</span><i></i></div>
     </div>
   </dialog>
   <div class="cursor-ring" aria-hidden="true"></div>
