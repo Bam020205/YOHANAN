@@ -35,6 +35,10 @@ const socialLinks = (wallet = false) => settings.socials?.map(({label, url}) => 
   const content = wallet ? `${icon}<span>${html(label)}</span>` : `${html(label)} ${arrow()}`;
   return `<a class="${wallet ? 'wallet-social-link' : 'social-link'}" href="${html(url)}" target="_blank" rel="noopener noreferrer" aria-label="${html(label)} profile (opens in a new tab)">${content}</a>`;
 }).join('') || '';
+const editorialIntro = (label, focus, statement) => `<div class="overview-rail"><span>${html(label)}</span><a href="#fieldwork">Scroll down ↓</a><span>${html(settings.location)}</span></div>
+    <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
+      <div class="wrap reveal"><p class="eyebrow">${html(focus)}</p><p class="statement-words">${statement.trim().split(/\s+/).map(word => `<span>${html(word)}</span>`).join(' ')}</p></div>
+    </section>`;
 const nav = [['', 'Home'], ['about', 'About'], ['projects', 'Projects'], ['experience', 'Experience'], ['certifications', 'Certifications'], ['journal', 'Journal'], ['contact', 'Contact']];
 const encodePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 const pageUrl = (root, route = '') => `${root}${route ? `${route}/` : ''}index.html`;
@@ -130,10 +134,7 @@ const pages = [
       <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
       <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ${arrow('down-right')}</a>
     </header>
-    <div class="overview-rail"><span>Portfolio overview</span><a href="#fieldwork">Scroll down ↓</a><span>${html(settings.location)}</span></div>
-    <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
-      <div class="wrap reveal"><p class="eyebrow">${html(settings.focus)}</p><p class="statement-words">${settings.introduction.trim().split(/\s+/).map(word => `<span>${html(word)}</span>`).join(' ')}</p></div>
-    </section>
+    ${editorialIntro('Portfolio overview', settings.focus, settings.introduction)}
     ${selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">
       ${blurHeading('Selected projects', { level: 2, id: 'selected-title' })}${views(root).projectGrid(selected, true)}
     </section>` : ''}
@@ -162,14 +163,15 @@ const pages = [
       <img class="cover-subject" src="${root}media/portraits/about.webp" alt="Abram smiling in profile" fetchpriority="high">
       <p class="cover-caption">Abram John R. Seneca<em>${html(settings.aboutHeadline)}</em></p>
     </header>
-    <section class="light-section section">
+    ${editorialIntro('About', 'Interests & skills', settings.bio[0] || settings.aboutHeadline)}
+    <section class="section editorial-content dark">
       <div class="wrap bio">
       <div>
         ${blurHeading('Education', { level: 2 })}
         ${rows([['2026–2030 expected', 'Cavite State University · Indang (Main)', 'Bachelor of Science in Computer Science'], ['Senior high school', 'Cavite Science Integrated School–RSHS', '']])}
       </div><div>
         ${blurHeading('Interests & skills', { level: 2 })}
-        ${settings.bio.map(paragraph => `<p>${html(paragraph)}</p>`).join('')}
+        ${settings.bio.slice(1).map(paragraph => `<p>${html(paragraph)}</p>`).join('')}
       </div>
       </div>
     </section>`],
@@ -194,7 +196,8 @@ const pages = [
       <img class="cover-subject" src="${root}media/portraits/projects.webp" alt="Abram wearing a jacket and holding up a peace sign" fetchpriority="high">
       <p class="cover-caption">Java applications, databases &amp; robotics.</p>
     </header>
-    <section class="section light-section" aria-label="Project index"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></section>`],
+    ${editorialIntro('Projects', 'Software & robotics', 'I built an inventory manager for a sari-sari store, programmed a robot for a science fair, and worked with a team on a check-in app.')}
+    <section class="section editorial-content dark" aria-label="Project index"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></section>`],
   ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
     root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
   ['experience', 'Experience', 'Student organizations, volunteering, training, and academic achievements.', (root) => `
@@ -218,7 +221,8 @@ const pages = [
       <img class="cover-subject" src="${root}media/portraits/experience.webp" alt="Abram adjusting his glasses and holding a tablet" fetchpriority="high">
       <p class="cover-caption">Student organizations, volunteering, and learning beyond the classroom.</p>
     </header>
-    ${experiences.length ? views(root).experiencesPage(experiences) : '<p class="wrap section">Experience updates will appear here.</p>'}`],
+    ${editorialIntro('Experience', 'Campus & community', 'Sometimes I show up with a camera. Other times I’m there to keep records, meet another student, or learn something I can bring back to a project.')}
+    <div class="editorial-content dark experience-groups">${experiences.length ? views(root).experiencesPage(experiences) : '<p class="wrap section">Experience updates will appear here.</p>'}</div>`],
   ['certifications', 'Certifications', 'Course accomplishments and certificates of attendance and participation.', (root) => `
     ${heading('Coursework &amp; participation', 'Certifications', 'Course accomplishments, workshop attendance, and event participation.')}
     <section class="section light-section" aria-label="Credentials"><div class="wrap">
@@ -300,7 +304,7 @@ for (const [route, title, description, render, story] of pages) {
   ${story ? `<script src="${root}journal/share.js" defer></script>` : ''}<script src="${root}site.js" defer></script>
   <script src="${root}visits.js" defer></script>
 </head>
-<body id="top" class="${route === 'overview' ? 'front-page' : route ? 'interior' : 'wallet-page'}">
+<body id="top" class="${route === 'overview' ? 'front-page' : ['about', 'projects', 'experience'].includes(route) ? 'interior editorial-page' : route ? 'interior' : 'wallet-page'}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead wrap">
     <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">as</a>
