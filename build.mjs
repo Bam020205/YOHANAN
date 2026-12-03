@@ -197,7 +197,7 @@ const pages = [
       <p class="cover-caption">Java applications, databases &amp; robotics.</p>
     </header>
     ${editorialIntro('Projects', 'Software & robotics', 'I built an inventory manager for a sari-sari store, programmed a robot for a science fair, and worked with a team on a check-in app.')}
-    <section class="section editorial-content dark" aria-label="Project index"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></section>`],
+    <section class="section editorial-content dark project-index" aria-label="Project index"><div class="project-rail"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></div></section>`],
   ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
     root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
   ['experience', 'Experience', 'Student organizations, volunteering, training, and academic achievements.', (root) => `

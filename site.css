@@ -644,12 +644,13 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
  .reveal-enter .work-label,.reveal-enter .work-tools,.reveal-enter .text-link {animation:word-rise .6s var(--ease) .09s both}
 }
 .rail-layout {position:relative;padding:0;min-height:calc(100svh + var(--rail-travel));}
-.rail-layout > .wrap {position:sticky;top:0;width:100%;height:100svh;overflow:hidden;display:flex;align-items:center}
+.rail-layout .project-rail {position:sticky;top:0;height:100svh}
+.rail-layout .project-rail > .wrap {width:100%;height:100%;overflow:hidden;display:flex;align-items:center}
 .rail-layout .work-grid {display:flex;position:relative;width:max-content;max-width:none;align-items:stretch;margin-inline:0;padding:20px 4vw}
 .rail-layout .work {flex:0 0 clamp(360px,42vw,650px)}
 .rail-layout .work-image {height:clamp(115px,21vh,210px);aspect-ratio:auto}
 .rail-layout .scroll-trace {display:none}
 .rail-layout .current-project {outline:1px solid #999;outline-offset:3px}
-.rail-layout::after {content:"";position:sticky;bottom:20px;display:block;margin-inline:4%;height:2px;background:#aaa;transform-origin:left;scale:var(--rail-progress,0) 1;pointer-events:none}
+.rail-layout .project-rail::after {content:"";position:absolute;inset:auto 4% 20px;height:2px;background:#aaa;transform-origin:left;scale:var(--rail-progress,0) 1;pointer-events:none}
 .reactor-stage:has(.portrait-cover) {overflow-x:clip}
 .rail-layout .work-grid {flex:none}

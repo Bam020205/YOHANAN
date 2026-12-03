@@ -531,7 +531,7 @@ const readingPanel = introduction?.querySelector('.wrap');
 const archive = document.querySelector('.photo-archive');
 const projectTrack = document.querySelector('[aria-label="Project index"] .work-grid');
 const projectWindow = projectTrack?.parentElement;
-const projectStage = projectWindow?.parentElement;
+const projectStage = projectWindow?.closest('.project-index');
 let lines = [], travel = 0;
 
 function measureReading() {
