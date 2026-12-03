@@ -109,6 +109,19 @@ const pages = [
       <div class="cover-meta"><span>Portfolio overview</span><span>${html(settings.location)}</span></div>
       <h1 class="cover-title"><span>Abram</span> <span>Seneca</span></h1>
       <p class="cover-sentence">I learn by making things.</p>
+      <div class="cover-thoughts" aria-hidden="true">
+        <span>saan tayo magsisimula?</span>
+        <span>may mapa ba ’to?</span>
+        <span>pindot muna, basa later</span>
+        <span>uy, may robot dito</span>
+        <span>Java muna, kape mamaya</span>
+        <span>side quest ulit?</span>
+        <span>teka, akin pala ’to</span>
+        <span>may journal din?!</span>
+        <span>isang scroll pa</span>
+        <span>dito pala ’yon!</span>
+      </div>
+      <script defer src="${root}media/cover-thoughts.js"></script>
       <img class="cover-subject" src="${root}media/portraits/overview.webp" alt="Abram wearing his Faith Over Fear shirt" fetchpriority="high">
       <p class="cover-caption">${html(settings.headline)}<em>${html(settings.signature || '')}</em></p><a class="cover-link" href="${selected.length ? '#selected' : pageUrl(root,'projects')}">Explore my work ${arrow('down-right')}</a>
     </header>
@@ -125,6 +138,19 @@ const pages = [
       <div class="cover-meta"><span>About</span><span>Philippines</span></div>
       <h1 class="cover-title">About</h1>
       <p class="cover-sentence">I stay curious.</p>
+      <div class="cover-thoughts" aria-hidden="true">
+        <span>tanong lang…</span>
+        <span>paano kaya ’yun?</span>
+        <span>wait, bakit nga ba?</span>
+        <span>last tanong na</span>
+        <span>may follow-up pala</span>
+        <span>ako rin nagtataka</span>
+        <span>teka, i-search ko</span>
+        <span>may bago akong rabbit hole</span>
+        <span>ahh, kaya pala</span>
+        <span>isa pa nga</span>
+      </div>
+      <script defer src="${root}media/cover-thoughts.js"></script>
       <img class="cover-subject" src="${root}media/portraits/about.webp" alt="Abram smiling in profile" fetchpriority="high">
       <p class="cover-caption">Abram John R. Seneca<em>${html(settings.aboutHeadline)}</em></p>
     </header>
@@ -144,6 +170,19 @@ const pages = [
       <div class="cover-meta"><span>Selected work</span><span>Abram Seneca</span></div>
       <h1 class="cover-title">Projects</h1>
       <p class="cover-sentence">I build what I wish I had.</p>
+      <div class="cover-thoughts" aria-hidden="true">
+        <span>ano sunod gagawin ko</span>
+        <span>hala gusto ko niyan</span>
+        <span>try ko nga gawin</span>
+        <span>ubos na usage ko</span>
+        <span>i learned something new!</span>
+        <span>teka, gumana?</span>
+        <span>isang feature lang, promise</span>
+        <span>bukas na ’yung CSS</span>
+        <span>sino nagsulat nito? ako pala</span>
+        <span>okay, last commit na talaga</span>
+      </div>
+      <script defer src="${root}media/cover-thoughts.js"></script>
       <img class="cover-subject" src="${root}media/portraits/projects.webp" alt="Abram wearing a jacket and holding up a peace sign" fetchpriority="high">
       <p class="cover-caption">Java applications, databases &amp; robotics.</p>
     </header>
@@ -155,6 +194,19 @@ const pages = [
       <div class="cover-meta"><span>Campus &amp; community</span><span>Abram Seneca</span></div>
       <h1 class="cover-title">Experience</h1>
       <p class="cover-sentence">I learn by showing up.</p>
+      <div class="cover-thoughts" aria-hidden="true">
+        <span>dito ba ang pila?</span>
+        <span>uy, may kakilala ako</span>
+        <span>saan ang registration?</span>
+        <span>picture muna tayo</span>
+        <span>naka-on ba ’yung mic?</span>
+        <span>isa pa, may nakapikit</span>
+        <span>ako na sa camera</span>
+        <span>may group photo pa!</span>
+        <span>teka, nasaan ang ID ko?</span>
+        <span>kita-kits ulit!</span>
+      </div>
+      <script defer src="${root}media/cover-thoughts.js"></script>
       <img class="cover-subject" src="${root}media/portraits/experience.webp" alt="Abram adjusting his glasses and holding a tablet" fetchpriority="high">
       <p class="cover-caption">Student organizations, volunteering, and learning beyond the classroom.</p>
     </header>

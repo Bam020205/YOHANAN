@@ -461,3 +461,24 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   }
   .cover-about .cover-sentence {font-size:clamp(24px,2.7cqw,42px);opacity:1}
 }
+
+.cover-title,.cover-sentence {white-space:normal;text-wrap:balance}
+.cover-thoughts {position:absolute;inset:0;pointer-events:none;user-select:none;opacity:.32}
+.cover-thoughts span {
+  position:absolute;visibility:hidden;white-space:nowrap;
+  font:550 1em/1.1 Inter,Arial,sans-serif;letter-spacing:-.035em;
+}
+.portrait-cover .cover-subject {z-index:2}
+.portrait-cover :is(.cover-caption,.cover-link) {z-index:3}
+@media(min-width:651px) {
+  .cover-projects .cover-sentence {top:58%;max-width:37%}
+}
+@media(max-width:650px) {
+  .cover-overview .cover-subject {height:94%;bottom:0;left:77%}
+  .cover-about .cover-subject {height:85%;bottom:0;left:78%}
+  .cover-projects .cover-subject {height:112%;bottom:-29%;left:78%}
+  .cover-experience .cover-subject {height:105%;bottom:0;left:77%}
+  .portrait-cover .cover-caption {background:transparent;left:3%;width:46%;max-width:46%;padding:0;bottom:12px}
+  .cover-overview .cover-caption {bottom:39px}
+  .cover-overview .cover-link {bottom:12px;left:3%;right:auto}
+}
