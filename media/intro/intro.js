@@ -4,10 +4,8 @@
   if (!intro) return;
   const title = intro.querySelector('#intro-word');
   const canvas = intro.querySelector('canvas');
-  const motion = intro.querySelector('.intro-motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const forcedColors = matchMedia('(forced-colors: active)');
-  let paused = false;
   const sitePaused = () => document.body.classList.contains('motion-off');
   let visible = true;
   let frame = 0, last = null, time = 0;
@@ -59,15 +57,18 @@
       // Most grains hold the ink core. A lighter population feathers the strokes.
       const feather = random() < .41 ? random() ** 2 * 42 : random() ** 4 * 3;
       const angle = random() * Math.PI * 2;
-      const edge = Math.floor(random() * 4);
-      const along = random();
+      const entryAngle = random() * Math.PI * 2;
+      const entryJitter = random();
+      const entryDistance = 8 + entryJitter * 12;
       const haloDistance = floating ? 24 + random() * 112 : 0;
       return {
         field, floating,
         x: field ? random() : x + feather * (.45 + random() * .9) + Math.cos(angle) * haloDistance,
         y: field ? random() : y - feather * (.55 + random() * .7) + Math.sin(angle) * haloDistance,
         feather, phase: random() * Math.PI * 2, seed: random(),
-        edge, along,
+        entryX: Math.cos(entryAngle) * entryDistance,
+        entryY: Math.sin(entryAngle) * entryDistance,
+        entryStart: ((cell % mask.width) / mask.width) * .75 + entryJitter * .06,
         spread: random() * 2 - 1, depth: .55 + random() * 1.4,
         size: (.85 + random() * 1.8) * (feather > 10 ? .72 : 1),
         alpha: floating ? .19 + random() * .27 : (.52 + random() * .47) * (1 - feather / 63),
@@ -149,7 +150,7 @@
     const u = limit(time / formation, 0, 1);
     const radius = limit(width * .060, 38, 84);
     // Sweep the segment between frames so a fast pass still brushes the strokes.
-    const brush = !paused && !reduced.matches ? pointer : null;
+    const brush = !sitePaused() && !reduced.matches ? pointer : null;
     const start = previousPointer || brush;
     const travelX = brush ? brush.x - start.x : 0;
     const travelY = brush ? brush.y - start.y : 0;
@@ -160,20 +161,21 @@
     const follow = 1 - Math.exp(-dt / 205);
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const progress = limit((u - p.seed * .15) / (1 - p.seed * .15), 0, 1);
-      const loose = (1 - progress) ** 2.35;
       const phase = clock * p.rate + p.phase;
       const wander = p.drift * (p.field ? 1 : scale);
       const driftX = wander * (Math.sin(phase) + .34 * Math.cos(phase * .69 + p.seed * 8));
       const driftY = wander * (.82 * Math.cos(phase * .87 + p.phase) + .26 * Math.sin(phase * 1.43));
       let x = (p.field ? centerX + (p.x - .5) * introWidth : centerX + p.x * scale) + driftX;
       let y = (p.field ? centerY + (p.y - .5) * introHeight : centerY + p.y * scale) + driftY;
-      if (loose > 0) {
-        const remaining = 1 - progress * progress * (3 - 2 * progress);
-        const fromX = p.edge % 2 === 0 ? -24 : width + 24;
-        const fromY = centerY + (p.along - .5) * introHeight;
-        x += (fromX - x) * remaining;
-        y += (fromY - y) * remaining;
+      if (!p.field && u < 1) {
+        if (u < p.entryStart) {
+          dots[i * 4 + 3] = 0;
+          continue;
+        }
+        const settled = limit((u - p.entryStart) / .19, 0, 1);
+        const remaining = (1 - settled) ** 2;
+        x += p.entryX * remaining;
+        y += p.entryY * remaining;
       }
 
       p.wakeX *= wakeDecay;
@@ -201,19 +203,12 @@
       x += p.dx; y += p.dy;
       const j = i * 4;
       dots[j] = x; dots[j+1] = y; dots[j+2] = p.size * (p.floating ? Math.max(.85, dotScale * .65) : dotScale);
-      dots[j+3] = p.alpha * (.36 + .64 * (1 - loose));
+      dots[j+3] = p.alpha;
     }
     previousPointer = brush;
     painter.draw();
   }
   let introWidth, introHeight;
-  function dockCanvas() {
-    if (canvas.parentNode === intro) return;
-    canvas.classList.remove('intro-flight');
-    intro.prepend(canvas);
-    pointer = null;
-    resize();
-  }
   let mask;
   function resize() {
     if (!painter) return;
@@ -238,7 +233,7 @@
     frame = 0; last = null; previousPointer = null;
   }
   function schedule() {
-    if (frame || !visible || document.hidden || !painter || reduced.matches || forcedColors.matches || paused || sitePaused()) return;
+    if (frame || !visible || document.hidden || !painter || reduced.matches || forcedColors.matches || sitePaused()) return;
     frame = requestAnimationFrame(tick);
   }
   function tick(now) {
@@ -246,31 +241,19 @@
     const dt = last === null ? 0 : now - last;
     last = now;
     time += dt;
-    if (time >= formation && canvas.parentNode !== intro) {
-      intro.classList.remove('forming'); dockCanvas();
-    }
     draw(Math.min(dt, 80));
     schedule();
   }
   function syncPause() {
-    motion.hidden = !painter || sitePaused() || reduced.matches || forcedColors.matches;
-    const label = paused ? 'Resume particles' : 'Pause particles';
-    motion.setAttribute('aria-label', label);
-    motion.title = label;
-    if (paused || sitePaused() || reduced.matches || forcedColors.matches) {
+    if (sitePaused() || reduced.matches || forcedColors.matches) {
       stop();
-      if (sitePaused() || reduced.matches || forcedColors.matches) {
-        time = Math.max(time, formation); pointer = null;
-        intro.classList.remove('forming'); dockCanvas(); draw(0);
-      }
+      time = Math.max(time, formation);
+      pointer = null;
+      draw(0);
     } else schedule();
   }
-  listen(motion, 'click', event => {
-    event.stopPropagation();
-    paused = !paused; pointer = null; syncPause();
-  });
   listen(intro, 'pointermove', event => {
-    if (event.pointerType !== 'touch' && !paused) {
+    if (event.pointerType !== 'touch' && !sitePaused() && !reduced.matches) {
       const rect = canvas.getBoundingClientRect();
       pointer = {x:event.clientX - rect.left, y:event.clientY - rect.top};
     }
@@ -281,7 +264,7 @@
   listen(reduced, 'change', syncPause);
   listen(forcedColors, 'change', syncPause);
   listen(canvas, 'webglcontextlost', () => {
-    stop(); painter = null; dockCanvas(); intro.classList.remove('has-particles','forming'); motion.hidden = true;
+    stop(); painter = null; intro.classList.remove('has-particles');
   });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -291,18 +274,12 @@
   observer.observe(intro);
   sizeObserver.observe(intro);
   listen(window, 'resize', resize);
-  listen(window, 'scroll', () => { if (canvas.parentNode !== intro) resize(); });
   try {
     const gl = canvas.getContext('webgl', {alpha:true, antialias:false, premultipliedAlpha:true, depth:false, stencil:false});
     if (gl) {
       mask = sampleWord(); painter = renderer(gl);
-      time = reduced.matches || paused || forcedColors.matches ? formation : 0;
-      if (time < formation && !sitePaused()) {
-        canvas.classList.add('intro-flight');
-        document.body.append(canvas);
-      }
+      time = reduced.matches || sitePaused() || forcedColors.matches ? formation : 0;
       resize(); intro.classList.add('has-particles');
-      intro.classList.toggle('forming', time < formation);
     }
   } catch { painter?.dispose(); painter = null; }
   syncPause();

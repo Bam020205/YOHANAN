@@ -94,7 +94,6 @@ const pages = [
         <div class="name-intro" id="name-intro">
           <canvas aria-hidden="true"></canvas><p id="intro-word">YOHANAN</p>
           <p id="intro-meaning">Hebrew given name meaning “YHWH is gracious”</p>
-          <button type="button" class="intro-motion" aria-label="Pause particles" hidden><span aria-hidden="true"></span></button>
         </div>
         <p class="eyebrow wallet-byline"><img src="${root}media/portraits/headshot.webp" alt="" width="48" height="48">Abram Seneca</p>
         ${blurHeading(settings.homeHeadline, { level: 1, id: 'wallet-title' })}

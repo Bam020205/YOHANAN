@@ -443,3 +443,21 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .cover-experience .cover-subject{height:110%;bottom:-2%;left:69%}
 .cover-experience .cover-caption{background:#222;left:0;bottom:0;padding:10px 3%;width:100%;max-width:none;font-size:15px}
 }
+
+@media (min-width:651px) {
+  .cover-about {
+    display:grid;
+    align-content:end;
+    justify-items:start;
+    padding:0 3% min(2vw,32px);
+    row-gap:8px;
+  }
+  .cover-about .cover-title {font-size:min(29cqw,320px);top:6%}
+  .cover-about .cover-sentence,.cover-about .cover-caption {
+    position:relative;
+    inset:auto;
+    z-index:1;
+    max-width:48%;
+  }
+  .cover-about .cover-sentence {font-size:clamp(24px,2.7cqw,42px);opacity:1}
+}
