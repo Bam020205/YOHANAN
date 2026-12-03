@@ -628,3 +628,28 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
  :is(.editorial-page,.front-page) .letters-enter .heading-word:nth-child(3) {--word-delay:72ms}
  :is(.editorial-page,.front-page) .letters-enter .heading-word:nth-child(n+4) {--word-delay:108ms}
 }
+/* Native scrolling supplies the reading and project stages with their travel. */
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-off) #fieldwork.read-pin {padding:0 5%;height:176svh;min-height:0}
+ body:not(.motion-off) #fieldwork.read-pin .wrap {display:flex;flex-direction:column;justify-content:center;position:sticky;top:0;height:100svh;width:100%;animation:none}
+ body:not(.motion-off) #fieldwork .statement-words {scale:var(--reading-scale,1)}
+ .portrait-cover .cover-title {scale:var(--title-scale,1);transform-origin:30% 50%}
+ .portrait-cover .cover-thoughts {filter:opacity(var(--cover-ink,1))}
+ .reactor-stage:has(.portrait-cover) .reactor-backdrop {scale:var(--back-scale,1)}
+ .photo-archive:not(:focus-within) #archive-stage {transform:translateY(calc(14px * (1 - var(--arrival,1)))) scale(calc(.97 + .03 * var(--arrival,1)))}
+ .photo-archive .ffl-cover::after {content:"";position:absolute;inset:3% auto 3% 2%;width:1px;background:#fff9;transform-origin:top;scale:1 var(--arrival,1)}
+ .photo-archive[data-phase="0"] .ffl-head,.photo-archive:is([data-phase="0"],[data-phase="1"]) .ffl-head p,.photo-archive:not([data-phase="3"]) .ffl-hint {opacity:.6}
+ .experience-list section h2 {transition:opacity .38s}
+ body:not(.motion-off) .experience-list section:not(.current-chapter) h2 {opacity:.7}
+ .reveal-enter .work-label,.reveal-enter .work-tools,.reveal-enter .text-link {animation:word-rise .6s var(--ease) .09s both}
+}
+.rail-layout {position:relative;padding:0;min-height:calc(100svh + var(--rail-travel));}
+.rail-layout > .wrap {position:sticky;top:0;width:100%;height:100svh;overflow:hidden;display:flex;align-items:center}
+.rail-layout .work-grid {display:flex;position:relative;width:max-content;max-width:none;align-items:stretch;margin-inline:0;padding:20px 4vw}
+.rail-layout .work {flex:0 0 clamp(360px,42vw,650px)}
+.rail-layout .work-image {height:clamp(115px,21vh,210px);aspect-ratio:auto}
+.rail-layout .scroll-trace {display:none}
+.rail-layout .current-project {outline:1px solid #999;outline-offset:3px}
+.rail-layout::after {content:"";position:sticky;bottom:20px;display:block;margin-inline:4%;height:2px;background:#aaa;transform-origin:left;scale:var(--rail-progress,0) 1;pointer-events:none}
+.reactor-stage:has(.portrait-cover) {overflow-x:clip}
+.rail-layout .work-grid {flex:none}

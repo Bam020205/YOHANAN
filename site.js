@@ -465,6 +465,7 @@ function syncMotion() {
     button.textContent = paused ? 'Resume motion' : 'Pause motion';
   }
   hideCursor();
+  sizeProjects();
   updateScroll();
 }
 motionButtons.forEach(button => button.addEventListener('click', () => {
@@ -525,18 +526,100 @@ function measureRoute() {
   routeLength = route.getTotalLength();
   route.style.strokeDasharray = String(routeLength);
 }
+const ink = introduction?.querySelector('.wipe-ink');
+const readingPanel = introduction?.querySelector('.wrap');
+const archive = document.querySelector('.photo-archive');
+const projectTrack = document.querySelector('[aria-label="Project index"] .work-grid');
+const projectWindow = projectTrack?.parentElement;
+const projectStage = projectWindow?.parentElement;
+let lines = [], travel = 0;
+
+function measureReading() {
+  if (!ink) return;
+  const node = ink.firstChild;
+  const range = document.createRange();
+  const bounds = ink.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  lines = [];
+  for (const match of node.textContent.matchAll(/\S+/g)) {
+    range.setStart(node, match.index);
+    range.setEnd(node, match.index + match[0].length);
+    for (const box of range.getClientRects()) {
+      const lastLine = lines.at(-1);
+      if (lastLine && Math.abs(lastLine.y - box.top) < 1) lastLine.right = box.right;
+      else lines.push({y:box.top, left:box.left, right:box.right});
+    }
+  }
+  lines = lines.map((line,i) => ({
+    left:100*(line.left-bounds.left)/bounds.width, right:100*(line.right-bounds.left)/bounds.width,
+    top:i ? 100*((lines[i-1].y+line.y)/2 + range.getBoundingClientRect().height/2 - bounds.top)/bounds.height : 0,
+  }));
+  introduction.classList.toggle('read-pin', ink.offsetHeight + 140 < innerHeight);
+  scheduleScroll();
+}
+function fillReading(progress) {
+  if (!lines.length) return;
+  const distance = clampProgress(progress)*lines.length;
+  const index = Math.min(lines.length-1, Math.floor(distance));
+  const line = lines[index];
+  const edge = line.left + (line.right-line.left)*(distance-index);
+  const top = line.top, bottom = lines[index+1]?.top ?? 100;
+  ink.style.clipPath = distance >= lines.length ? 'none' :
+    `polygon(0 0,100% 0,100% ${top}%,${edge}% ${top}%,${edge}% ${bottom}%,0 ${bottom}%)`;
+}
+function sizeProjects() {
+  if (!projectStage) return;
+  const eligible = moving() && innerWidth >= 900 && innerHeight >= 560 && stops.length > 1 && !projectTrack.querySelector('details[open]');
+  projectStage.classList.toggle('rail-layout',eligible);
+  travel = eligible ? Math.max(0,projectWindow.scrollWidth-projectWindow.clientWidth) : 0;
+  if (!travel || projectTrack.offsetHeight > innerHeight - 104) {
+    projectStage.classList.remove('rail-layout');
+    travel = 0;
+  }
+  projectStage.style.setProperty('--rail-travel',travel+'px');
+  if (!travel) projectWindow.scrollLeft = 0;
+}
+if (projectWindow) {
+  projectWindow.addEventListener('toggle', () => {sizeProjects();scheduleScroll()},true);
+  projectWindow.addEventListener('focusin', event => {
+    const card = event.target.closest('.work');
+    if (!travel || !card || !card.matches(':focus-within') || !event.target.matches(':focus-visible')) return;
+    const offset = Math.min(travel,card.offsetLeft-projectTrack.offsetLeft);
+    window.scrollTo(0,scrollY+projectStage.getBoundingClientRect().top+offset);
+  });
+}
+
 function updateEditorialMotion() {
   if (!introduction) return;
   const active = moving();
   const focusY = innerHeight * .57;
   const statementTop = introduction.getBoundingClientRect().top;
-  const wipe = active ? clampProgress((.89 * innerHeight - statementTop) / (.56 * innerHeight)) : 1;
-  introduction.style.setProperty('--wipe', (100 * (1-wipe))+'%');
+  const pin = introduction.classList.contains('read-pin');
+  const distance = Math.max(1,introduction.offsetHeight-readingPanel.offsetHeight);
+  const wipe = !active ? 1 : pin ? clampProgress(-statementTop/distance/.94) :
+    clampProgress((innerHeight*.87-statementTop)/(innerHeight*.55));
+  fillReading(wipe);
+  introduction.style.setProperty('--reading-scale',1+.025*wipe);
+  if (archive) {
+    const progress = active ? clampProgress((innerHeight-archive.getBoundingClientRect().top)/(innerHeight*.53)) : 1;
+    archive.style.setProperty('--arrival',progress);
+    const phase = String(Math.min(3,Math.floor(progress*4)));
+    if (archive.dataset.phase !== phase) archive.dataset.phase = phase;
+  }
+  const railProgress = travel ? clampProgress(-projectStage.getBoundingClientRect().top/travel) : 0;
+  if (travel) {
+    projectWindow.scrollLeft = railProgress*travel;
+    projectStage.style.setProperty('--rail-progress',railProgress);
+    const index = Math.round(railProgress*(stops.length-1));
+    stops.forEach((card,i)=>card.classList.toggle('current-project',i===index));
+  }
   const exit = active ? clampProgress(-scrollCover.getBoundingClientRect().top / scrollCover.offsetHeight) : 0;
-  scrollCover.style.setProperty('--lift', (-24*exit)+'px');
-  scrollCover.style.setProperty('--cover-ink', String(1-.36*exit));
+  scrollCover.style.setProperty('--lift', (-32*Math.sin(exit*Math.PI/2))+'px');
+  scrollCover.style.setProperty('--cover-ink', String(1-.55*exit*exit));
+  scrollCover.style.setProperty('--title-scale',1-.09*exit*exit);
+  reactor.style.setProperty('--back-scale',1+.016*exit);
   reactor.style.setProperty('--back-drift', (exit*18)+'px');
-  if (route && routeLength) {
+  if (!travel && route && routeLength) {
     const first = stops[0].getBoundingClientRect(), last = stops.at(-1).getBoundingClientRect();
     const progress = active ? clampProgress((focusY-first.top)/Math.max(1,last.top+Math.min(150,last.height)-first.top)) : 1;
     route.style.strokeDashoffset = String((1-progress)*routeLength);
@@ -547,11 +630,14 @@ function updateEditorialMotion() {
   if (guide) {
     let index = 0;
     experienceSections.forEach((section,i) => {if (section.getBoundingClientRect().top <= focusY) index = i;});
+    experienceSections.forEach((section,i)=>section.classList.toggle('current-chapter',i===index));
     guideLinks.forEach((link,i) => {
       if (i===index) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
     });
     guide.dataset.position = (index+1)+' / '+guideLinks.length;
-    guide.style.setProperty('--progress', (index+1)/guideLinks.length);
+    const chapter = experienceSections[index].getBoundingClientRect();
+    const within = clampProgress((focusY-chapter.top)/Math.max(1,chapter.height));
+    guide.style.setProperty('--progress', active ? (index+within)/guideLinks.length : 1);
   }
 }
 
@@ -576,6 +662,13 @@ if (trace) {
   const observeSize = new ResizeObserver(() => { measureRoute(); scheduleScroll(); });
   observeSize.observe(trace);
   stops.forEach(stop => observeSize.observe(stop));
+}
+if (introduction) {
+  const resizeEditorial = () => {sizeProjects(); measureReading();};
+  new ResizeObserver(measureReading).observe(ink.parentElement);
+  window.addEventListener('resize',resizeEditorial);
+  document.fonts.ready.then(resizeEditorial);
+  resizeEditorial();
 }
 motionPreference.addEventListener('change',syncMotion);
 syncMotion();
