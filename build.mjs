@@ -206,7 +206,7 @@ const pages = [
     </section>`;
   }],
   ['overview', 'Portfolio overview', settings.introduction, (root) => `
-    ${cover(root,'overview')}
+    <div class="overview-cover-band">${cover(root,'overview')}</div>
     ${overviewSections(root)}`],
   ['about', 'About', 'Education, interests, and skills.', (root) => `
     ${cover(root,'about')}

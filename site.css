@@ -721,3 +721,4 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   .cover-overview .cover-link {display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
   .cover-overview .cover-link svg {flex:none}
 }
+.front-page .overview-cover-band { position:relative; background:#dadada; }
