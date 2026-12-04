@@ -74,9 +74,9 @@ async function showWalletGuide() {
     }
     if (!element) return;
     const r = element.getBoundingClientRect();
-    shade.style.backgroundImage = 'radial-gradient(ellipse ' + (r.width * .66 + 15) + 'px ' +
-      (r.height * .68 + 10) + 'px at ' + (r.left + r.width / 2) + 'px ' +
-      (r.top + r.height / 2) + 'px, transparent 65%, rgb(0 0 0 / 20%))';
+    shade.style.backgroundImage = 'radial-gradient(ellipse ' + (r.width * .68 + 58) + 'px ' +
+      (r.height * .68 + 48) + 'px at ' + (r.left + r.width / 2) + 'px ' +
+      (r.top + r.height / 2) + 'px, transparent 36%, rgb(0 0 0 / 2%) 51%, rgb(0 0 0 / 10%) 69%, rgb(0 0 0 / 18%) 86%, rgb(0 0 0 / 20%) 100%)';
   }
 
   let x = innerWidth / 2, y = innerHeight / 2, target, frame, previous = performance.now();
