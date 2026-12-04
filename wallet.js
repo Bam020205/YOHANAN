@@ -76,7 +76,7 @@ async function showWalletGuide() {
     const r = element.getBoundingClientRect();
     shade.style.backgroundImage = 'radial-gradient(ellipse ' + (r.width * .66 + 15) + 'px ' +
       (r.height * .68 + 10) + 'px at ' + (r.left + r.width / 2) + 'px ' +
-      (r.top + r.height / 2) + 'px, transparent 65%, rgb(0 0 0 / 12%))';
+      (r.top + r.height / 2) + 'px, transparent 65%, rgb(0 0 0 / 20%))';
   }
 
   let x = innerWidth / 2, y = innerHeight / 2, target, frame, previous = performance.now();
@@ -88,9 +88,7 @@ async function showWalletGuide() {
     shade.remove();
     guide.remove();
   }
-  for (const event of ['keydown','pointerdown','pagehide']) {
-    window.addEventListener(event, stop, {capture:true, passive:true, signal:events.signal});
-  }
+  window.addEventListener('pagehide', stop, {once:true, signal:events.signal});
   motion.addEventListener('change', stop, {signal:events.signal});
   document.addEventListener('visibilitychange', stop, {signal:events.signal});
   const clamp = (v, min, max) => Math.max(min, Math.min(max,v));
