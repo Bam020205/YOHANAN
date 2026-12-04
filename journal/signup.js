@@ -1,7 +1,9 @@
 // Load MailerLite's form (including validation and confirmation) near the footer.
 function loadSignup() {
+  const form = document.querySelector('.ml-embedded[data-account]');
+  if (!form) return;
   window.ml = window.ml || function () { (window.ml.q ||= []).push(arguments); };
-  window.ml('account', '2828234');
+  window.ml('account', form.dataset.account);
   const script = document.createElement('script');
   script.src = 'https://assets.mailerlite.com/js/universal.js';
   script.async = true;

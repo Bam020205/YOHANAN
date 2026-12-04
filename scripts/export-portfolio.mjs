@@ -40,9 +40,10 @@ function media(path, field) {
         ? /\.(avif|gif|jpe?g|png|webp|pdf)$/i
         : /\.(mp4|webm)$/i;
   const bundledToolIcon = field.name === 'icon' && /^\/media\/tool-icons\/[a-z0-9-]+\.svg$/.test(path);
-  if (!bundledToolIcon && !extension.test(path)) throw Error('Unsupported file type for ' + field.label + ': ' + path);
+  const bundledMasthead = field.name === 'masthead' && path === '/media/yohanan-times.svg';
+  if (!bundledToolIcon && !bundledMasthead && !extension.test(path)) throw Error('Unsupported file type for ' + field.label + ': ' + path);
   const destination = path.slice(1);
-  if (path.startsWith('/media/portfolio/') || (field.name === 'icon' && path.startsWith('/media/uploads/tool-icons/')))
+  if (path.startsWith('/media/portfolio/') || path.startsWith('/media/uploads/'))
     uploads.set(destination, privatePath(destination));
   else if (!existsSync(destination) || realpathSync(destination) !== resolve(destination))
     throw Error('Missing existing portfolio media: ' + path);
@@ -57,9 +58,22 @@ function fieldValue(value, field, where) {
   }
   if (field.widget === 'list') {
     if (!Array.isArray(value)) throw Error('Expected a list for ' + label);
+    if (field.types) {
+      return value.filter(item => item.visible !== false).map((item, i) => {
+        const kind = field.types.find(t => t.name === item.type);
+        if (!kind) throw Error('Unknown section type in ' + label);
+        return {type:kind.name,...fields(item,kind.fields,label + ' ' + (i+1))};
+      });
+    }
     return value.map((item, i) =>
       field.field ? fieldValue(item, field.field, label) : fields(item, field.fields, label + ' ' + (i + 1)),
     );
+  }
+  if (field.widget === 'number') {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < (field.min ?? -Infinity) || n > (field.max ?? Infinity))
+      throw Error('Invalid number for ' + label);
+    return n;
   }
   if (field.widget === 'boolean') {
     if (typeof value !== 'boolean') throw Error('Expected a switch for ' + label);
@@ -93,26 +107,43 @@ function readRecord(path, schema) {
   return result;
 }
 function entries(name) {
-  const schema = config.collections.find((c) => c.name === name).fields;
+  const {folder, fields: schema} = config.collections.find((c) => c.name === name);
   // A Git checkout has no directory when the last entry has been removed.
-  const dir = resolve(source, name);
-  return (existsSync(dir) ? readdirSync(privatePath(name)) : [])
+  const dir = resolve(source, folder);
+  return (existsSync(dir) ? readdirSync(privatePath(folder)) : [])
     .filter((file) => file.endsWith('.json'))
     .sort()
     .map((file) => {
       const slug = file.slice(0, -5);
       if (!slugPattern.test(slug)) throw Error('Invalid entry slug: ' + slug);
-      return { slug, ...readRecord(name + '/' + file, schema) };
-    });
+      const filePath = folder + '/' + file;
+      if (['photos','pages'].includes(name) && JSON.parse(readFileSync(privatePath(filePath),'utf8')).visible === false) return null;
+      return { slug, ...readRecord(filePath, schema) };
+    }).filter(Boolean);
 }
-const settingsSchema = config.collections.find((c) => c.name === 'settings').files[0];
+const settingsFiles = config.collections.find(c => c.name === 'settings').files;
+const settingsSchema = settingsFiles.find(f => f.name === 'site');
 const data = {
   projects: entries('projects'),
   experiences: entries('experiences'),
   settings: readRecord(settingsSchema.file, settingsSchema.fields),
 };
-const toolsSchema = config.collections.find(c => c.name === 'settings').files.find(file => file.name === 'tools');
-const tools = existsSync(resolve(source, toolsSchema.file)) ? readRecord(toolsSchema.file, toolsSchema.fields) : null;
+for (const name of ['categories','projectCategories','groups','photos','pages','sections']) data[name] = entries(name);
+for (const project of data.projects) {
+  const category = data.projectCategories.find(c => c.slug === project.category);
+  if (!category) throw Error('Choose an existing category for project ' + project.slug);
+  project.categoryId = category.slug;
+  project.category = category.title;
+}
+data.editorial = Object.fromEntries(settingsFiles
+  .filter(f => !['site','tools'].includes(f.name) && f.file.startsWith('settings/'))
+  .map(f => [f.name,readRecord(f.file, f.fields)]));
+for (const layout of ['overview-layout','about-layout']) {
+  const kinds = (data.editorial[layout].sections || []).filter(s => s.kind !== 'shared').map(s => s.kind);
+  if (new Set(kinds).size !== kinds.length) throw Error(layout + ': each built-in section can appear only once.');
+}
+const toolsSchema = settingsFiles.find(file => file.name === 'tools');
+const tools = existsSync(resolve(source, toolsSchema.file)) ? readRecord(toolsSchema.file, toolsSchema.fields) : {categories: []};
 for (const [dest, original] of uploads) {
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(original, dest);
@@ -124,8 +155,15 @@ for (const entry of previous.projects) {
     if (existsSync(page)) unlinkSync(page);
   }
 }
-const mediaDir = 'media/portfolio';
-if (existsSync(mediaDir)) {
+for (const entry of previous.pages || []) {
+  if (!slugPattern.test(entry.slug)) throw Error('Invalid previous page slug');
+  if (!data.pages.some(p => p.slug === entry.slug && p.visible !== false)) {
+    const page = resolve('pages', entry.slug, 'index.html');
+    if (existsSync(page)) unlinkSync(page);
+  }
+}
+for (const mediaDir of ['media/portfolio','media/uploads/site','media/uploads/tool-icons']) {
+  if (!existsSync(mediaDir)) continue;
   for (const entry of readdirSync(mediaDir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const dest = relative(process.cwd(), resolve(entry.parentPath, entry.name)).split(sep).join('/');
@@ -135,4 +173,4 @@ if (existsSync(mediaDir)) {
 mkdirSync(dirname(index), { recursive: true });
 writeFileSync(index, JSON.stringify(data, null, 2) + '\n');
 
-if (tools) writeFileSync("content/tools.json", JSON.stringify(tools, null, 2) + '\n');
+writeFileSync("content/tools.json", JSON.stringify(tools, null, 2) + '\n');

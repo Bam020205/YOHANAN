@@ -1,6 +1,6 @@
 ---
 title: The Open-Door-Pause
-category: Article
+category: article
 date: 2026-11-28T20:30:00+08:00
 cover: /media/journal/pasted-image-1795869288789.png
 alt: Door in the middle of a field

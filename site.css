@@ -666,3 +666,18 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
  .tools-row {grid-template-columns:1fr;gap:10px}
  .tools-row li {font-size:.82rem}
 }
+
+@media (min-width:651px) {
+  .portrait-cover .cover-subject[style*="--subject-desktop"] {left:var(--subject-desktop)}
+}
+@media (max-width:650px) {
+  .portrait-cover .cover-subject[style*="--subject-mobile"] {left:var(--subject-mobile)}
+}
+.brand img, .app-icon img {display:block;width:1.6rem;height:1.6rem;object-fit:contain}
+.phone-apps {overflow-y:auto}
+.custom-page {max-width:52rem}
+.custom-page section {margin-block:clamp(2rem,5vw,4rem)}
+.custom-page figure {margin:1rem 0}
+.custom-page img {max-width:100%;height:auto}
+.custom-page li {margin-block:.6em}
+.custom-page a {text-decoration:underline}

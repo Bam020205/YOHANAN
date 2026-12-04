@@ -1,22 +1,22 @@
 const back = 'M0 56A22 22 0 0 1 22 34L146 34C170 34 172 0 198 0L318 0A22 22 0 0 1 340 22L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z';
 const front = 'M0 22A22 22 0 0 1 22 0L118 0C144 0 146 32 172 32L318 32A22 22 0 0 1 340 54L340 176A22 22 0 0 1 318 198L22 198A22 22 0 0 1 0 176Z';
-const art = new Set(['about', 'projects', 'journal']);
+import { escape } from './admin/editor/portfolio-views.mjs';
 
-export function glassWallet(sections, root, pageUrl) {
+export function glassWallet(sections, root, pageUrl, asset, backArt) {
   // Keep the first three destinations on the visible face of the closed stack.
   const stack = [...sections.slice(3), ...sections.slice(0, 3)];
-  const sheets = stack.map(([path, label], i) => {
-    const texture = art.has(path)
-      ? `<img class="gf-sheet-art" src="${root}media/wallet/${path}.webp" alt="">`
+  const sheets = stack.map(({path, label, art}, i) => {
+    const texture = art
+      ? `<img class="gf-sheet-art" src="${asset(art)}" alt="">`
       : '<span class="gf-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
-    return `<a class="gf-sheet${art.has(path) ? ' gf-sheet--art' : ''}" href="${pageUrl(root, path)}"
-      style="--gf-slot:${2*i/(stack.length-1)-1};--gf-depth:${stack.length-1-i};--gf-jx:${i%2 ? 2 : -2}px;--gf-jr:${i%2 ? -1 : 1}deg;z-index:${i+1}">
-      ${texture}<span class="gf-sheet-head"><span class="gf-sheet-name">${label}</span><span class="gf-sheet-meta">Section</span></span></a>`;
+    return `<a class="gf-sheet${art ? ' gf-sheet--art' : ''}" href="${pageUrl(root, path)}"
+      style="--gf-slot:${stack.length > 1 ? 2*i/(stack.length-1)-1 : 0};--gf-depth:${stack.length-1-i};--gf-jx:${i%2 ? 2 : -2}px;--gf-jr:${i%2 ? -1 : 1}deg;z-index:${i+1}">
+      ${texture}<span class="gf-sheet-head"><span class="gf-sheet-name">${escape(label)}</span><span class="gf-sheet-meta">Section</span></span></a>`;
   }).join('\n');
   return `<div class="wallet-display"><nav class="gf-root" aria-label="Portfolio sections" data-place="bottom-left">
     <div class="gf-stage"><div class="gf-tilt">
       <div class="gf-shadow" aria-hidden="true"></div>
-      <div class="gf-back" style="clip-path:path('${back}')" aria-hidden="true"><img class="gf-art" src="${root}media/wallet/back.webp" alt=""><div class="gf-back-sheen"></div></div>
+      <div class="gf-back" style="clip-path:path('${back}')" aria-hidden="true"><img class="gf-art" src="${asset(backArt)}" alt=""><div class="gf-back-sheen"></div></div>
       <svg class="gf-rim gf-back-rim" viewBox="0 0 340 272" aria-hidden="true"><path d="${back}"/></svg>
       <div class="gf-front" style="clip-path:path('${front}')">
         <div class="gf-tint"></div><div class="gf-spec"></div>

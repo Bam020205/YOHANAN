@@ -46,7 +46,7 @@ function readCertificate(filename) {
   return record;
 }
 
-const files = readdirSync(sourcePath('certificates')).filter(name => name.endsWith('.json')).sort();
+const files = (existsSync(resolve(source, 'certificates')) ? readdirSync(sourcePath('certificates')) : []).filter(name => name.endsWith('.json')).sort();
 const records = files.map(readCertificate).sort((a,b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 for (const record of previous) {
   for (const path of [record.file, record.thumbnail]) {

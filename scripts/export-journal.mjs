@@ -20,6 +20,7 @@ for (const file of files) {
   const slug = file.slice(0,-3);
   const markdown = readFileSync(privateFile('entries/'+file),'utf8');
   const entry = parseEntry(markdown,slug);
+  if (entry.stamp > Date.now()) throw Error(slug + ': publication date is in the future. Set it to today, or save a private draft.');
   for (const path of entry.images) {
     const dest = path.slice(1);
     if (dest.startsWith('media/journal/')) {

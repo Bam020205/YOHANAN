@@ -14,8 +14,10 @@ function shortExcerpt(value) {
 
 async function renderCard(page, fields) {
   await page.goto(template.href);
-  await page.evaluate(async ({ title, category, date, minutes, excerpt, cover }) => {
+  await page.evaluate(async ({ title, category, date, minutes, excerpt, cover, author, masthead }) => {
     const text = (selector, value) => { document.querySelector(selector).textContent = value; };
+    text('.byline', 'By ' + author);
+    document.querySelector('header img').src = masthead;
     text('#date', date);
     text('#duration', minutes + ' min read');
     text('.category', category);
@@ -42,13 +44,15 @@ async function renderCard(page, fields) {
   }, fields);
 }
 
-export async function buildStoryCards(entries) {
+export async function buildStoryCards(entries, branding) {
   const previous = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : {};
   const next = Object.create(null);
   const shared = createHash('sha256');
-  for (const file of [template, import.meta.url, new URL('media/yohanan-times.svg', root)]) {
+  for (const file of [template, import.meta.url]) {
     shared.update(readFileSync(new URL(file), 'utf8').replaceAll('\r\n', '\n'));
   }
+  const masthead = new URL(branding.masthead.slice(1).split('/').map(encodeURIComponent).join('/'), root);
+  shared.update(readFileSync(masthead));
   for (const font of ['playfair', 'source-serif']) {
     shared.update(readFileSync(new URL('media/fonts/' + font + '.woff2', root)));
   }
@@ -59,7 +63,7 @@ export async function buildStoryCards(entries) {
       const directory = new URL('journal/' + entry.slug + '/', root);
       const output = new URL(entry.slug + '-story.png', directory);
       const fields = {
-        title: entry.title, category: entry.category, date: entry.dateLabel, minutes: entry.minutes,
+        ...branding, title: entry.title, category: entry.category, date: entry.dateLabel, minutes: entry.minutes,
         excerpt: shortExcerpt(entry.storyExcerpt), cover: entry.cover,
       };
       const cover = new URL(entry.cover.slice(1).split('/').map(encodeURIComponent).join('/'), root);
@@ -71,7 +75,7 @@ export async function buildStoryCards(entries) {
         browser = await chromium.launch({channel: 'chrome'});
         page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
       }
-      await renderCard(page, {...fields, cover: cover.href});
+      await renderCard(page, {...fields, masthead: masthead.href, cover: cover.href});
       mkdirSync(directory, { recursive: true });
       const temp = new URL('story.tmp.png', directory);
       await page.screenshot({ path: fileURLToPath(temp), animations: 'disabled' });

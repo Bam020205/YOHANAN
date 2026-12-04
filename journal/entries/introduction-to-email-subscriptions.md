@@ -1,6 +1,6 @@
 ---
 title: Introduction to Email Subscriptions
-category: Article
+category: article
 date: 2026-11-27T18:00:00+08:00
 cover: /media/journal/email-subscriptions-gmail.png
 alt: Gmail logo on a white background

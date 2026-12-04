@@ -5,7 +5,10 @@ import sanitizeHtml from 'sanitize-html';
 import { decodeHTML } from 'entities';
 import { readingMinutes } from './admin/editor/reading-time.mjs';
 
-export const publication = 'Yohanan Times - The Good Apple';
+const records = JSON.parse(readFileSync(new URL('./content/portfolio.json', import.meta.url), 'utf8'));
+export const paper = records.editorial.publication;
+export const author = paper.byline || records.editorial.identity.display;
+export const publication = paper.title + ' - ' + paper.subtitle;
 const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function renderProse(source) {
   return sanitizeHtml(marked.parse(source), {
@@ -50,24 +53,25 @@ export function parseEntry(source, slug) {
   const storyExcerpt = (data.story_excerpt?.trim() || firstSentence || '').replace(/\s+/g, ' ').trim();
   const words = summary.trim().split(/\s+/);
   const excerpt = words.length > 34 ? words.slice(0, 34).join(" ") + "…" : summary;
-  return {...data,sections,images,slug,body,excerpt,storyExcerpt,category:data.category || 'Article',minutes:readingMinutes(front[2] + ' ' + sectionText),stamp:date.getTime(),dateLabel:date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Manila'})};
+  const categoryId = (data.category || 'article').trim().toLowerCase().replace(/\s+/g,'-');
+  return {...data,categoryId,sections,images,slug,body,excerpt,storyExcerpt,category:records.categories.find(c => c.slug === categoryId)?.title || data.category || 'Article',minutes:readingMinutes(front[2] + ' ' + sectionText),stamp:date.getTime(),dateLabel:date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Manila'})};
 }
 const dir=new URL('./journal/entries/', import.meta.url);
 export const entries=(existsSync(dir) ? readdirSync(dir) : []).filter(file=>file.endsWith('.md')).map(file=>parseEntry(readFileSync(new URL(file,dir),'utf8'),file.slice(0,-3))).sort((a,b)=>b.stamp-a.stamp||a.slug.localeCompare(b.slug));
 export function latestCampusArticle(published) {
-  return published.find(article => ['event', 'campus life'].includes(article.category.trim().toLowerCase()));
+  return published.find(article => records.categories.some(c => c.slug === article.categoryId && c.featured));
 }
-export function campusFeature(root, published) {
+export function campusFeature(root, published, label = paper.title) {
   const article = latestCampusArticle(published);
   if (!article) return '';
   const href = root + 'journal/' + encodeURIComponent(article.slug) + '/index.html';
   return `<section class="section wrap feature community" aria-labelledby="home-event">
     <figure class="reveal"><a href="${href}"><img loading="lazy" src="${picture(root,article.cover)}" alt="${escape(article.alt)}"></a></figure>
-    <div class="feature-copy reveal"><p class="eyebrow">Yohanan Times · ${escape(article.category)}</p>
+    <div class="feature-copy reveal"><p class="eyebrow">${escape(label)} · ${escape(article.category)}</p>
     <h2 id="home-event">${escape(article.title)}</h2><p>${escape(article.storyExcerpt)}</p><a class="text-link" href="${href}">Read the journal entry</a></div></section>`;
 }
 const picture=(root,path)=>escape(root+path.slice(1).split('/').map(encodeURIComponent).join('/'));
-const edition=(root,small=false)=>`<span class="edition${small?' edition-small':''}"><img class="journal-nameplate" src="${root}media/yohanan-times.svg" alt="Yohanan Times"> <i>- The Good Apple</i></span>`;
+const edition=(root,small=false)=>`<span class="edition${small?' edition-small':''}"><img class="journal-nameplate" src="${picture(root,paper.masthead)}" alt="${escape(paper.alt)}"> <i>- ${escape(paper.subtitle)}</i></span>`;
 const category=e=>`<div class="story-category">${escape(e.category)}</div>`;
 const published=e=>`<time datetime="${escape(e.date)}">${e.dateLabel}</time>`;
 function shareMenu(root, entry) {
@@ -106,11 +110,11 @@ function articleSection(root, section) {
   return '<div class="paired-photo image-' + section.side + '">' + text + photo + '</div>';
 }
 export const journalPages=[
- ['journal',publication,'Personal reflections, diary entries and devotions by Abram Seneca.',root=>`<div class="journal-shell"><header class="paper-head"><h1>${edition(root)}</h1><div class="paper-line"><span>Reflections, diary &amp; devotions</span><span>By Abram Seneca</span></div></header>
+ ['journal',publication,paper.tagline + ' by ' + author,root=>`<div class="journal-shell"><header class="paper-head"><h1>${edition(root)}</h1><div class="paper-line"><span>${escape(paper.tagline)}</span><span>By ${escape(author)}</span></div></header>
  ${entries.length?card(root,entries[0],true):'<p>The first entry is on its way.</p>'}
  ${entries.length>1?`<section class="archive"><h2>Earlier entries</h2><div class="archive-grid">${entries.slice(1).map(e=>card(root,e,false)).join('')}</div></section>`:''}<div class="journal-colophon"><a href="../admin/index.html">Writing desk</a></div></div>`],
- ...entries.map(e=>['journal/'+e.slug,e.title,'A journal entry by Abram Seneca.',root=>`<div class="journal-shell"><a class="edition-link" href="../index.html" aria-label="Journal front page">${edition(root,true)}</a>
- <article class="reading"><header>${category(e)}<h1>${escape(e.title)}</h1><div class="journal-meta article-meta"><span>Abram Seneca · ${published(e)} · ${e.minutes} min read</span>${shareMenu(root,e)}</div></header><figure class="cover"><img fetchpriority="high" src="${picture(root,e.cover)}" alt="${escape(e.alt)}">${e.caption?`<figcaption>${escape(e.caption)}</figcaption>`:''}</figure>
+ ...entries.map(e=>['journal/'+e.slug,e.title,'A journal entry by ' + author,root=>`<div class="journal-shell"><a class="edition-link" href="../index.html" aria-label="Journal front page">${edition(root,true)}</a>
+ <article class="reading"><header>${category(e)}<h1>${escape(e.title)}</h1><div class="journal-meta article-meta"><span>${escape(author)} · ${published(e)} · ${e.minutes} min read</span>${shareMenu(root,e)}</div></header><figure class="cover"><img fetchpriority="high" src="${picture(root,e.cover)}" alt="${escape(e.alt)}">${e.caption?`<figcaption>${escape(e.caption)}</figcaption>`:''}</figure>
  <div class="prose">${e.body}</div>${e.sections.map(section => articleSection(root, section)).join('')}${e.gallery?.length?`<div class="story-gallery">${e.gallery.map(g=>`<figure><img loading="lazy" src="${picture(root,g.image)}" alt="${escape(g.alt)}">${g.caption?`<figcaption>${escape(g.caption)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
  <p class="back-journal"><a href="../index.html">Back to the Journal</a></p></article></div>`,
  {cover:e.cover, alt:e.alt, excerpt:e.excerpt}])

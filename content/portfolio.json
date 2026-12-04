@@ -39,7 +39,6 @@
       "fullVideoUrl": "https://drive.google.com/file/d/1tQ78QHXYtkHzy3e_hV68IHwHDJrSgSiy/view?usp=drivesdk",
       "transcript": "The original presentation introduces Terry, shows the rover and its assembly, and explains the research and results. The recording includes on-screen captions.",
       "showOnOverview": true,
-      "pinned": false,
       "overview": "I built and programmed Terry, an Arduino rover for investigating termite activity.",
       "showInSlider": true,
       "sliderFit": "cover",
@@ -49,7 +48,10 @@
           "image": "/media/portfolio/rover.jpg",
           "caption": "DeTerminator research"
         }
-      ]
+      ],
+      "galleryLayout": "inline",
+      "localOriginal": "/media/determinator-original.mp4",
+      "categoryId": "robotics-research"
     },
     {
       "slug": "inventory",
@@ -92,10 +94,11 @@
       "poster": "/media/portfolio/inventory.jpg",
       "transcript": "The recording shows the desktop product form and inventory table, including controls for adding and updating products and searching the stock list.",
       "showOnOverview": true,
-      "pinned": false,
       "overview": "Helping my mother at a canteen gave me the idea for a desktop app to track products, prices, and stock in a sari-sari store.",
       "showInSlider": true,
-      "sliderFit": "contain"
+      "sliderFit": "contain",
+      "galleryLayout": "inline",
+      "categoryId": "desktop-application"
     },
     {
       "slug": "osketch",
@@ -170,10 +173,13 @@
       ],
       "liveUrl": "https://osketch.vercel.app/",
       "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover",
-      "slideImage": "/media/portfolio/osketch-team-demo.jpg"
+      "slideImage": "/media/portfolio/osketch-team-demo.jpg",
+      "galleryLayout": "photo-essay",
+      "galleryHeading": "From the hackathon",
+      "galleryIntro": "Start with the two-device demo, then take a look around the room where we built it.",
+      "categoryId": "web-application-hackathon"
     }
   ],
   "experiences": [
@@ -184,8 +190,6 @@
       "date": "2026-08",
       "dateLabel": "Since Aug 2026",
       "role": "Relations & Communications Office · ACE",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -196,8 +200,6 @@
       "dateLabel": "Ongoing",
       "organization": "Jesus the Great Minister and Christ the Hope of All Nations",
       "role": "Church leader",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -208,8 +210,6 @@
       "date": "2026-10",
       "dateLabel": "Since Oct 2026",
       "role": "Committee on Records and Documentation (COMRECS) · Member and photographer",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -220,8 +220,6 @@
       "date": "2026",
       "dateLabel": "Since 2026",
       "role": "Member",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -232,8 +230,6 @@
       "date": "2026",
       "dateLabel": "2026",
       "description": "Accepted into the scholarship program.",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -247,8 +243,6 @@
       "alt": "Attendees at DevFest Manila After Hours",
       "journal": "devfest-manila-after-hours",
       "journalLabel": "Read the journal entry",
-      "showOnOverview": false,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover",
       "slideCaption": "DevFest Manila After Hours"
@@ -262,8 +256,6 @@
       "description": "Robotics and Intelligent Machines, individual category.",
       "project": "determinator",
       "projectLabel": "View DeTerminator",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -278,12 +270,6 @@
       "alt": "Hacktoberfest participants working together at laptops",
       "journal": "behind-the-lens-at-hacktoberfest",
       "journalLabel": "Read the photo journal",
-      "overviewTitle": "At Hacktoberfest",
-      "featureLabel": "Campus life / Volunteer photography",
-      "featureLinkLabel": "View the photographs",
-      "showOnOverview": true,
-      "pinned": false,
-      "overview": "I photographed Hacktoberfest with AWS Student Builder Group–Tempest at National University–Las Piñas.",
       "showInSlider": true,
       "sliderFit": "cover",
       "slideCaption": "Hacktoberfest workshop",
@@ -307,8 +293,6 @@
       "description": "Represented Cavite Science Integrated School–RSHS in Grade 12.",
       "attachment": "/media/portfolio/nlc.png",
       "attachmentLabel": "View award",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -319,8 +303,6 @@
       "date": "2026-10",
       "dateLabel": "Since Oct 2026",
       "role": "Member",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -331,8 +313,6 @@
       "date": "2026-10-25",
       "dateLabel": "Oct 18–25, 2026",
       "description": "Team participant with SINT-O SINT-O in the CyberPH competition.",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -344,8 +324,6 @@
       "dateLabel": "2024–2026",
       "organization": "Cavite Science Integrated School",
       "role": "Student member, co-head of the Secretariat Committee and photographer",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     },
@@ -356,8 +334,6 @@
       "date": "2026",
       "dateLabel": "2026",
       "description": "Attended sessions on Java database connectivity, C++ programming, and SQL and database management.",
-      "showOnOverview": true,
-      "pinned": false,
       "showInSlider": true,
       "sliderFit": "cover"
     }
@@ -369,11 +345,10 @@
     "headline": "Java, databases & robotics",
     "focus": "Java engineering / Database management",
     "introduction": "I build Java applications, work with relational databases, and explore robotics through hands-on projects.",
-    "discipline": "Computer Science",
     "location": "Tanza, Cavite",
     "aboutHeadline": "Computer Science student at Cavite State University.",
+    "aboutIntro": "I’m interested in software development, robotics, databases, and cybersecurity. My goal is to become a software engineer and build a stronger foundation in data and technology.",
     "bio": [
-      "I’m interested in software development, robotics, databases, and cybersecurity. My goal is to become a software engineer and build a stronger foundation in data and technology.",
       "I have basic knowledge of Java and Python, and hands-on experience with SQL and database management, Arduino programming, and robotics hardware."
     ],
     "footerRole": "Computer Science student",
@@ -398,5 +373,340 @@
         "url": "https://www.instagram.com/bammmyyyyyy/?hl=en"
       }
     ]
+  },
+  "categories": [
+    {
+      "slug": "article",
+      "title": "Article",
+      "featured": false
+    },
+    {
+      "slug": "campus-life",
+      "title": "Campus Life",
+      "featured": true
+    },
+    {
+      "slug": "career",
+      "title": "Career",
+      "featured": false
+    },
+    {
+      "slug": "devotion",
+      "title": "Devotion",
+      "featured": false
+    },
+    {
+      "slug": "event",
+      "title": "Event",
+      "featured": true
+    },
+    {
+      "slug": "project-notes",
+      "title": "Project Notes",
+      "featured": false
+    },
+    {
+      "slug": "reflection",
+      "title": "Reflection",
+      "featured": false
+    },
+    {
+      "slug": "workshop",
+      "title": "Workshop",
+      "featured": false
+    }
+  ],
+  "projectCategories": [
+    {
+      "slug": "desktop-application",
+      "title": "Desktop application"
+    },
+    {
+      "slug": "robotics-research",
+      "title": "Robotics research"
+    },
+    {
+      "slug": "web-application-hackathon",
+      "title": "Web application · Hackathon"
+    }
+  ],
+  "groups": [
+    {
+      "slug": "awards",
+      "title": "Academic achievements",
+      "order": 40
+    },
+    {
+      "slug": "community",
+      "title": "Community leadership",
+      "order": 50
+    },
+    {
+      "slug": "learning",
+      "title": "Training & events",
+      "order": 30
+    },
+    {
+      "slug": "organizations",
+      "title": "Student organizations",
+      "order": 10
+    },
+    {
+      "slug": "volunteering",
+      "title": "Volunteering",
+      "order": 20
+    }
+  ],
+  "photos": [],
+  "pages": [],
+  "sections": [],
+  "editorial": {
+    "identity": {
+      "display": "Abram Seneca",
+      "full": "Abram John R. Seneca",
+      "mark": "as",
+      "word": "YOHANAN",
+      "meaning": "Hebrew given name meaning “YHWH is gracious”",
+      "headshot": "/media/portraits/headshot.webp",
+      "share": "/media/yohanan-the-good-apple.png",
+      "shareAlt": "Yohanan – The Good Apple beside a black wallet with a silver monogram on a white studio background.",
+      "metadata": []
+    },
+    "navigation": {
+      "walletBack": "/media/wallet/back.webp",
+      "wallpaper": "/media/phone-wallpaper.jpg",
+      "camera": "/media/phone-camera-preview.jpg",
+      "cameraAlt": "Camera view of a sunset together on the boat",
+      "items": [
+        {
+          "label": "Home",
+          "route": "home",
+          "wallet": false,
+          "phone": true
+        },
+        {
+          "label": "Overview",
+          "route": "overview",
+          "wallet": false,
+          "phone": true
+        },
+        {
+          "label": "About",
+          "route": "about",
+          "art": "/media/wallet/about.webp",
+          "wallet": true,
+          "phone": true
+        },
+        {
+          "label": "Projects",
+          "route": "projects",
+          "art": "/media/wallet/projects.webp",
+          "wallet": true,
+          "phone": true
+        },
+        {
+          "label": "Experience",
+          "route": "experience",
+          "wallet": true,
+          "phone": true
+        },
+        {
+          "label": "Certifications",
+          "route": "certifications",
+          "wallet": true,
+          "phone": true
+        },
+        {
+          "label": "Journal",
+          "route": "journal",
+          "art": "/media/wallet/journal.webp",
+          "wallet": true,
+          "phone": true
+        },
+        {
+          "label": "Contact",
+          "route": "contact",
+          "wallet": true,
+          "phone": true
+        }
+      ]
+    },
+    "cover-overview": {
+      "title": "Abram Seneca",
+      "subtitle": "I learn by making things.",
+      "eyebrow": "Portfolio overview",
+      "portrait": "/media/portraits/overview.webp",
+      "alt": "Abram wearing his Faith Over Fear shirt",
+      "thoughts": [
+        "saan tayo magsisimula?",
+        "may mapa ba ’to?",
+        "pindot muna, basa later",
+        "uy, may robot dito",
+        "Java muna, kape mamaya",
+        "side quest ulit?",
+        "teka, akin pala ’to",
+        "may journal din?!",
+        "isang scroll pa",
+        "dito pala ’yon!"
+      ]
+    },
+    "cover-about": {
+      "title": "About",
+      "subtitle": "I stay curious.",
+      "eyebrow": "About",
+      "meta": "Philippines",
+      "portrait": "/media/portraits/about.webp",
+      "alt": "Abram smiling in profile",
+      "thoughts": [
+        "tanong lang…",
+        "paano kaya ’yun?",
+        "wait, bakit nga ba?",
+        "last tanong na",
+        "may follow-up pala",
+        "ako rin nagtataka",
+        "teka, i-search ko",
+        "may bago akong rabbit hole",
+        "ahh, kaya pala",
+        "isa pa nga"
+      ]
+    },
+    "cover-projects": {
+      "title": "Projects",
+      "subtitle": "I build what I wish I had.",
+      "eyebrow": "Selected work",
+      "caption": "Java applications, databases & robotics.",
+      "portrait": "/media/portraits/projects.webp",
+      "alt": "Abram wearing a jacket and holding up a peace sign",
+      "thoughts": [
+        "ano sunod gagawin ko",
+        "hala gusto ko niyan",
+        "try ko nga gawin",
+        "ubos na usage ko",
+        "i learned something new!",
+        "teka, gumana?",
+        "isang feature lang, promise",
+        "bukas na ’yung CSS",
+        "sino nagsulat nito? ako pala",
+        "okay, last commit na talaga"
+      ],
+      "introLabel": "Software & robotics",
+      "intro": "I built an inventory manager for a sari-sari store, programmed a robot for a science fair, and worked with a team on a check-in app."
+    },
+    "cover-experience": {
+      "title": "Experience",
+      "subtitle": "I learn by showing up.",
+      "eyebrow": "Campus & community",
+      "caption": "Student organizations, volunteering, and learning beyond the classroom.",
+      "portrait": "/media/portraits/experience.webp",
+      "alt": "Abram adjusting his glasses and holding a tablet",
+      "thoughts": [
+        "dito ba ang pila?",
+        "uy, may kakilala ako",
+        "saan ang registration?",
+        "picture muna tayo",
+        "naka-on ba ’yung mic?",
+        "isa pa, may nakapikit",
+        "ako na sa camera",
+        "may group photo pa!",
+        "teka, nasaan ang ID ko?",
+        "kita-kits ulit!"
+      ],
+      "introLabel": "Campus & community",
+      "intro": "Sometimes I show up with a camera. Other times I’m there to keep records, meet another student, or learn something I can bring back to a project."
+    },
+    "overview-layout": {
+      "sections": [
+        {
+          "kind": "introduction",
+          "visible": true,
+          "heading": "Portfolio overview"
+        },
+        {
+          "kind": "archive",
+          "visible": true,
+          "heading": "Photo archive"
+        },
+        {
+          "kind": "projects",
+          "visible": true,
+          "heading": "Selected projects"
+        },
+        {
+          "kind": "article",
+          "visible": true,
+          "heading": "Yohanan Times"
+        }
+      ],
+      "count": 2,
+      "archiveSubtitle": "Campus & community",
+      "cta": "Explore my work"
+    },
+    "about-layout": {
+      "sections": [
+        {
+          "kind": "introduction",
+          "visible": true,
+          "heading": "About"
+        },
+        {
+          "kind": "education",
+          "visible": true,
+          "heading": "Education"
+        },
+        {
+          "kind": "interests",
+          "visible": true,
+          "heading": "Interests & skills"
+        },
+        {
+          "kind": "tools",
+          "visible": true,
+          "heading": "Tools I use"
+        }
+      ],
+      "schools": [
+        {
+          "school": "Cavite State University · Indang (Main)",
+          "program": "Bachelor of Science in Computer Science",
+          "start": "2026",
+          "end": "2030",
+          "status": "Current"
+        },
+        {
+          "school": "Cavite Science Integrated School–RSHS",
+          "label": "Senior high school",
+          "status": "Completed"
+        }
+      ]
+    },
+    "publication": {
+      "title": "Yohanan Times",
+      "masthead": "/media/yohanan-times.svg",
+      "alt": "Yohanan Times",
+      "subtitle": "The Good Apple",
+      "tagline": "Reflections, diary & devotions",
+      "signupTitle": "New entries by email",
+      "signupCopy": "Get an email when I publish a new Journal entry.",
+      "signupUrl": "https://preview.mailerlite.io/forms/2828234/205261380672029731/share",
+      "form": "OZq8Mo",
+      "account": "2828234"
+    },
+    "copy": {
+      "certTitle": "Certifications",
+      "certLabel": "Coursework & participation",
+      "certIntro": "Course accomplishments, workshop attendance, and event participation.",
+      "issuerOrder": "latest",
+      "issuers": [],
+      "emailButton": "Open in email app",
+      "emailLabel": "Email Abram",
+      "contactLabel": "Contact details",
+      "credit": "Built with HTML, CSS & JavaScript",
+      "socialLabel": "Socials",
+      "contactHeading": "Contact",
+      "deskTitle": "Writing desk",
+      "deskMessage": "Only Abram is allowed here, shoo!",
+      "catUrl": "https://media1.tenor.com/m/Q2QUqBo3404AAAAC/gato-patata-wao.gif",
+      "catLink": "https://tenor.com/view/gato-patata-wao-gif-4856029010439168846"
+    }
   }
 }

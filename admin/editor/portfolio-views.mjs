@@ -4,25 +4,14 @@ const escape = (value) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const groups = {
-  organizations: 'Student organizations',
-  volunteering: 'Volunteering',
-  learning: 'Training & events',
-  awards: 'Academic achievements',
-  community: 'Community leadership',
-};
 function newest(a, b) {
   return (b.date || '').localeCompare(a.date || '') || a.slug.localeCompare(b.slug);
 }
-function priority(a, b) {
-  return Number(!!b.pinned) - Number(!!a.pinned) || newest(a, b);
-}
-function portfolioSelection(projects, experiences) {
+function portfolioSelection(projects, experiences, count = 2, photos = []) {
   const selected = projects
     .filter((p) => p.showOnOverview !== false)
     .sort(newest)
-    .slice(0, 2);
-  const community = experiences.filter((e) => e.cover && e.showOnOverview !== false).sort(priority)[0];
+    .slice(0, count);
   const slides = [];
   for (const entry of [...projects, ...experiences].sort(newest)) {
     if (entry.showInSlider === false) continue;
@@ -35,9 +24,13 @@ function portfolioSelection(projects, experiences) {
     for (const photo of photos.filter((p) => p.image))
       slides.push({ ...photo, caption: photo.caption || entry.title, entry, route, anchor });
   }
-  return { selected, community, slides };
+  for (const photo of photos.filter(p => p.visible !== false)) {
+    slides.push({image: photo.image, caption: photo.title, alt: photo.alt, url: photo.url, standalone: true, entry: photo});
+  }
+  slides.sort((a, b) => newest(a.entry, b.entry));
+  return { selected, slides };
 }
-function portfolioViews({ asset, page, heading, arrow, journalExists, projectExists }) {
+function portfolioViews({ asset, page, heading, arrow, journalExists, projectExists, groups = [] }) {
   const e = escape;
   const file = (path) => (path ? e(asset(path)) : '');
   const link = (url, label) => (url ? `<a class="text-link" href="${e(url)}">${e(label)}</a>` : '');
@@ -70,11 +63,8 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
     const full = web(project.fullVideoUrl);
     const title = project.videoTitle || 'Project demonstration';
     // The full original is available in local installations with the optional large MP4.
-    const local =
-      project.slug === 'determinator' &&
-      project.preview === '/media/portfolio/rover-demo.mp4' &&
-      !project.video;
-    return `<figure class="film reveal">${clip ? `<video controls playsinline preload="none" width="1280" height="720" poster="${file(project.poster || project.cover)}" aria-label="${e(title)}"${local ? ` data-local-original="${file('/media/determinator-original.mp4')}"` : ''}><source src="${file(clip)}"></video>` : img(project.cover, project.alt)}
+    const local = !project.video && project.localOriginal;
+    return `<figure class="film reveal">${clip ? `<video controls playsinline preload="none" width="1280" height="720" poster="${file(project.poster || project.cover)}" aria-label="${e(title)}"${local ? ` data-local-original="${file(local)}"` : ''}><source src="${file(clip)}"></video>` : img(project.cover, project.alt)}
     ${clip || full ? `<figcaption><span${local ? ' data-video-label' : ''}>${e(project.previewLabel || title)}</span> ${link(full || asset(clip), full ? (/^https:\/\/drive\.google\.com\//.test(full) ? 'Watch the full video on Google Drive' : 'Watch the full video') : 'Open video')}</figcaption>` : ''}</figure>`;
   }
   function projectCase(project, next) {
@@ -85,7 +75,7 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
       project.attachment && link(asset(project.attachment), project.attachmentLabel || 'View attachment'),
     ].filter(Boolean);
     const photos = (project.gallery || []).map((photo) => `<figure class="film case-photo reveal"><a href="${file(photo.image)}" aria-label="Open full-size image: ${e(photo.alt)}">${img(photo.image, photo.alt)}</a>${photo.caption ? `<figcaption>${e(photo.caption)}</figcaption>` : ''}</figure>`).join('');
-    const photoEssay = project.slug === 'osketch' && photos;
+    const photoEssay = project.galleryLayout === 'photo-essay' && photos;
     const hasNotes =
       project.tools ||
       project.details?.length ||
@@ -103,7 +93,7 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
       ${photoEssay ? '' : photos}
       ${project.transcript ? `<details><summary>Video description</summary>${paragraphs(project.transcript)}</details>` : ''}
       ${links.map((item) => `<p>${item}</p>`).join('')}</div></div>
-      ${photoEssay ? `<section class="wrap osketch-gallery"><h2>From the hackathon</h2><p>Start with the two-device demo, then take a look around the room where we built it.</p><div class="osketch-photos">${photos}</div></section>` : ''}</div>`
+      ${photoEssay ? `<section class="wrap osketch-gallery">${project.galleryHeading ? heading(project.galleryHeading, 2) : ''}${paragraphs(project.galleryIntro)}<div class="osketch-photos">${photos}</div></section>` : ''}</div>`
           : ''
       }
       ${next ? `<nav class="wrap section" aria-label="Project navigation"><p class="next-project"><a href="${e(page('projects/' + next.slug))}"><span class="eyebrow">Next project</span><strong>${e(next.title)}</strong></a></p></nav>` : ''}`;
@@ -135,35 +125,21 @@ function portfolioViews({ asset, page, heading, arrow, journalExists, projectExi
       awards: 'section light-section',
       community: 'wrap section',
     };
-    return Object.entries(groups)
-      .map(([group, title]) => {
+    return [...groups].sort((a,b) => a.order - b.order || a.slug.localeCompare(b.slug))
+      .map(({slug: group, title}) => {
         const list = entries.filter((entry) => entry.group === group).sort(newest);
         if (!list.length) return '';
         const content =
           heading(title, 2, group) + `<dl class="entries">${list.map(experienceRow).join('')}</dl>`;
-        return `<section class="${bands[group]}" aria-labelledby="${group}">${bands[group].startsWith('wrap') ? content : `<div class="wrap">${content}</div>`}</section>`;
+        return `<section class="${bands[group] || 'wrap section'}" aria-labelledby="${group}">${(bands[group] || 'wrap section').startsWith('wrap') ? content : `<div class="wrap">${content}</div>`}</section>`;
       })
       .join('');
   }
-  function communityFeature(entry) {
-    if (!entry) return '';
-    const href = related(entry);
-    return `<section class="section wrap feature community" aria-labelledby="home-event">
-      <figure class="reveal">${img(entry.cover, entry.alt)}</figure>
-      <div class="feature-copy reveal"><p class="eyebrow kicker">${[entry.featureLabel || groups[entry.group], entry.date?.slice(0, 4) || entry.dateLabel].filter(Boolean).map(e).join(' · ')}</p>${heading(entry.overviewTitle || entry.title, 2, 'home-event')}
-      <p>${e(entry.overview || entry.description)}</p>${link(href || page('experience') + '#experience-' + entry.slug, href ? entry.featureLinkLabel || 'Read the journal entry' : 'View experience')}</div></section>`;
-  }
   function slideCard(slide, duplicate = false) {
-    const href =
+    const href = slide.standalone ? (web(slide.url) || asset(slide.image)) :
       related(slide.entry) && slide.entry.group ? related(slide.entry) : page(slide.route) + slide.anchor;
-    return `<a href="${e(href)}" class="photo-card" data-fit="${slide.entry.sliderFit === 'contain' ? 'contain' : 'cover'}"${duplicate ? ' tabindex="-1"' : ''}>${img(slide.image, '')}<span>${e(slide.caption)}</span></a>`;
+    return `<a href="${e(href)}" class="photo-card" data-fit="${slide.entry.sliderFit === 'contain' ? 'contain' : 'cover'}"${duplicate ? ' tabindex="-1"' : ''}>${img(slide.image, slide.alt || slide.entry.alt || '')}<span>${e(slide.caption)}</span></a>`;
   }
-  function photoMarquee(slides) {
-    if (!slides.length) return '';
-    const run = (duplicate) =>
-      `<div class="photo-run"${duplicate ? ' aria-hidden="true"' : ''}>${slides.map((slide) => slideCard(slide, duplicate)).join('')}</div>`;
-    return `<div class="photo-marquee" role="region" aria-label="Portfolio photographs"><div class="photo-track">${run(false)}${run(true)}</div></div>`;
-  }
-  return { projectGrid, projectCase, experiencesPage, communityFeature, photoMarquee, slideCard };
+  return { projectGrid, projectCase, experiencesPage, slideCard };
 }
-export { escape, groups, newest, portfolioSelection, portfolioViews };
+export { escape, newest, portfolioSelection, portfolioViews };

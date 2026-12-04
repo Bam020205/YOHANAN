@@ -1,6 +1,6 @@
 ---
 title: 'Chapter in Between : Love between Gifts'
-category: Devotion
+category: devotion
 date: 2026-11-27T09:35:00+08:00
 cover: /media/journal/pasted-image-1795743437343.png
 alt: 1st Corinthians 13:4-5

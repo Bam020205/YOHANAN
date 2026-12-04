@@ -40,6 +40,7 @@
     const sizes = notes.map(note => [note.offsetWidth, note.offsetHeight]);
     for (const note of notes) note.style.visibility = 'hidden';
     for (const [index, horizontal, vertical] of compact.matches ? mobile : desktop) {
+      if (!sizes[index]) continue;
       const [width,height] = sizes[index];
       const targetX = base.width * horizontal;
       const targetY = base.height * vertical;

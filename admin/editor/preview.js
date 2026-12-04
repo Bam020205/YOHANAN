@@ -8,6 +8,12 @@ function passage(text, key) {
 }
 
 const publicationRoot = new URL('../../', location.href);
+const publishedSettings = await fetch(new URL('content/portfolio.json',publicationRoot),{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
+const publication = publishedSettings?.editorial.publication;
+CMS.registerEventListener({name:'preSave',handler:({entry})=>{
+  if (entry.get('collection') !== 'journal' || new Date(entry.getIn(['data','date'])).getTime() <= Date.now()) return;
+  if (confirm('This publication date is in the future. Use the current date and time? Cancel keeps the date for a private draft.')) return entry.get('data').set('date',new Date().toISOString());
+}});
 CMS.registerPreviewStyle(new URL('journal.css', publicationRoot).href);
 CMS.registerPreviewTemplate('journal', ({entry, getAsset}) => {
   const data = entry.get('data');
@@ -31,9 +37,9 @@ CMS.registerPreviewTemplate('journal', ({entry, getAsset}) => {
   const date = new Date(data.get('date'));
   const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'Asia/Manila'});
   return h('main',{className:'journal-shell'},h('div',{className:'edition edition-small'},
-    h('img',{className:'journal-nameplate',src:new URL('media/yohanan-times.svg', publicationRoot).href,alt:'Yohanan Times'}),h('i',{},'- The Good Apple')),
-    h('article',{className:'reading'},h('header',{},h('div',{className:'story-category'},data.get('category') || 'Article'),h('h1',{},data.get('title') || 'Untitled entry'),
-      h('div',{className:'journal-meta'},['Abram Seneca', dateLabel, readingMinutes([data.get('body'), ...sections.map(s=>s.text)].join(' '))+' min read'].filter(Boolean).join(' · '))),
+    h('img',{className:'journal-nameplate',src:new URL(publication?.masthead.slice(1) || 'media/yohanan-times.svg', publicationRoot).href,alt:publication?.alt || 'Journal'}),h('i',{},'- '+(publication?.subtitle || ''))),
+    h('article',{className:'reading'},h('header',{},h('div',{className:'story-category'},publishedSettings?.categories.find(c=>c.slug===data.get('category'))?.title || data.get('category') || 'Article'),h('h1',{},data.get('title') || 'Untitled entry'),
+      h('div',{className:'journal-meta'},[publication?.byline || publishedSettings?.editorial.identity.display, dateLabel, readingMinutes([data.get('body'), ...sections.map(s=>s.text)].join(' '))+' min read'].filter(Boolean).join(' · '))),
       photo(data.get('cover'),data.get('alt'),data.get('caption'),'cover'),
       passage(data.get('body')), ...sections.map(sectionView),
       h('div',{className:'story-gallery'},...gallery.map((item,i)=>photo(item.image,item.alt,item.caption,i)))));
@@ -48,6 +54,7 @@ CMS.registerPreviewTemplate('certificates', ({entry, getAsset}) => {
     h('h2',{},data.get('issuer')),
     url && (pdf ? h('object',{data:url,type:'application/pdf',width:'100%',height:300},h('a',{href:url},'View certificate')) : h('img',{src:url,alt:'',style:{maxWidth:'100%'}})),
     h('p',{},data.get('date')), h('h3',{},data.get('title')), h('p',{},data.get('type')),
+    data.get('credential_id') && h('p',{},'Credential ID · '+data.get('credential_id')),
     url && h('a',{href:url},'View certificate'),
     /^https?:\/\//i.test(data.get('verification') || '') && h('p',{},h('a',{href:data.get('verification')},'Verify with ' + data.get('issuer'))));
 });

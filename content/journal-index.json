@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "the-open-door-pause",
+    "title": "The Open-Door-Pause",
+    "categoryId": "article"
+  },
+  {
+    "slug": "introduction-to-email-subscriptions",
+    "title": "Introduction to Email Subscriptions",
+    "categoryId": "article"
+  },
+  {
+    "slug": "chapter-in-between-love-between-gifts",
+    "title": "Chapter in Between : Love between Gifts",
+    "categoryId": "devotion"
+  },
+  {
+    "slug": "cghriusdtiasn",
+    "title": "The First Name",
+    "categoryId": "devotion"
+  },
+  {
+    "slug": "devfest-manila-after-hours",
+    "title": "What I took home from DevFest Manila After Hours",
+    "categoryId": "event"
+  },
+  {
+    "slug": "behind-the-lens-at-hacktoberfest",
+    "title": "Behind the lens at Hacktoberfest 2026",
+    "categoryId": "event"
+  },
+  {
+    "slug": "a-new-opportunity-to-grow",
+    "title": "A New Opportunity to Grow",
+    "categoryId": "career"
+  }
+]
