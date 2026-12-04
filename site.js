@@ -705,3 +705,66 @@ document.addEventListener('keydown', hideCursor);
 document.querySelectorAll('.quick-preview').forEach(details => {
   details.addEventListener('toggle', () => { if (!details.open) details.querySelector('video').pause(); });
 });
+
+// Bend the live backdrop towards the center of each pill, strongest at its rim.
+function installControlLenses() {
+  if (!CSS.supports('backdrop-filter', 'url("#lens")')) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const definitions = document.createElementNS(ns, 'svg');
+  definitions.setAttribute('width', '0');
+  definitions.setAttribute('height', '0');
+  definitions.setAttribute('aria-hidden', 'true');
+  definitions.style.position = 'absolute';
+  document.body.append(definitions);
+  for (const [index, control] of document.querySelectorAll('.overview-link,.menu-toggle').entries()) {
+    const id = 'control-lens-' + index;
+    const filter = document.createElementNS(ns, 'filter');
+    filter.id = id;
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', '0');
+    filter.setAttribute('y', '0');
+    const map = document.createElementNS(ns, 'feImage');
+    map.setAttribute('preserveAspectRatio', 'none');
+    map.setAttribute('result', 'surface');
+    const bend = document.createElementNS(ns, 'feDisplacementMap');
+    bend.setAttribute('in', 'SourceGraphic');
+    bend.setAttribute('in2', 'surface');
+    bend.setAttribute('xChannelSelector', 'R');
+    bend.setAttribute('yChannelSelector', 'G');
+    bend.setAttribute('scale', '24');
+    filter.append(map, bend);
+    definitions.append(filter);
+    new ResizeObserver(() => {
+      const w = control.offsetWidth, h = control.offsetHeight;
+      if (!w || !h) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const pixels = ctx.createImageData(w, h);
+      const radius = h / 2;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = x - Math.max(radius, Math.min(w - radius, x));
+          const dy = y - radius;
+          const distance = Math.hypot(dx, dy);
+          const rim = Math.max(0, Math.min(1, 1 - (radius - distance) / 10));
+          const strength = 125 * rim * rim / (distance || 1);
+          const i = (y * w + x) * 4;
+          pixels.data[i] = 128 - dx * strength;
+          pixels.data[i + 1] = 128 - dy * strength;
+          pixels.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+      for (const node of [map, filter]) {
+        node.setAttribute('width', w);
+        node.setAttribute('height', h);
+      }
+      map.setAttribute('href', canvas.toDataURL());
+      control.style.setProperty('--lens-filter', 'url("#' + id + '")');
+    }).observe(control);
+  }
+}
+installControlLenses();

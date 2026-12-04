@@ -200,7 +200,7 @@ const pages = [
         ${blurHeading(settings.homeHeadline, { level: 1, id: 'wallet-title' })}
         <p class="wallet-intro">${html(settings.homeBio)}</p>
         ${settings.signature ? `<p class="wallet-signature">${html(settings.signature)}</p>` : ''}
-        <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a>
+        <div class="overview-lens-track"><a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a></div>
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
     </section>`;

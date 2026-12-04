@@ -481,10 +481,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .has-menu .brand {color:#151515;text-shadow:0 0 2px white,0 0 5px white}
 .has-menu .menu-toggle {
   gap:9px;min-height:44px;padding:0 19px 0 15px;border:1px solid #ffffffd9;border-radius:999px;
-  background:linear-gradient(164deg,#ffffffe8,#ffffffbb 40%,#c7cacfbb 59%,#ffffffd9);
   color:#17181a;font:600 15px/1 Inter,Arial,sans-serif;
-  box-shadow:inset 1px 2px 1px #fff,inset -2px -2px 4px #767b8466,inset 0 0 5px #989da54d,0 0 0 1px #696e7638,0 3px 9px #1c222e22;
-  backdrop-filter:blur(12px) saturate(1.3);
+
 }
 .has-menu .menu-toggle:hover {filter:brightness(1.05)}
 .has-menu .menu-toggle:active {transform:translateY(1px)}
@@ -691,3 +689,30 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .rover-source pre {margin:0;flex:1;min-height:0;overflow:auto;padding:1.4rem;white-space:pre;scrollbar-color:#777 #181818;font:400 clamp(.76rem,1vw,.94rem)/1.65 monospace}
 .rover-source pre:focus-visible {outline:1px solid white;outline-offset:-2px}
 @media(max-width:600px){.rover-study{grid-template-columns:1fr;grid-auto-rows:min(85vw,24rem)}.rover-source{border-left:0;border-top:1px solid #333}}
+
+/* A clear center lets the live page supply the color of each lens. */
+.has-menu .menu-toggle, .wallet-page .wallet-heading .overview-link {
+  background:transparent; color:#151619; border:1px solid #ffffffa8; border-radius:999px;
+  text-shadow:0 0 3px white,0 0 6px white;
+  box-shadow:inset 1px 1px 1px #fffd,inset -1px -1px 2px #3335,0 0 0 1px #12182028,0 3px 8px #12182016;
+  -webkit-backdrop-filter:saturate(1.12);
+  backdrop-filter:var(--lens-filter,) saturate(1.12);
+}
+@media (forced-colors: active) {
+  .has-menu .menu-toggle, .wallet-page .wallet-heading .overview-link {border-color:ButtonText;backdrop-filter:none;text-shadow:none}
+}
+
+/* Expose a pair of reactor traces through the clear lens, even at the
+   quiet outer edge of the home backdrop. */
+.overview-lens-track { position:relative; isolation:isolate; width:fit-content; max-width:100%; }
+.overview-lens-track::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  inset:1rem -1.3rem -.6rem -.9rem;
+  background:repeating-radial-gradient(ellipse 130% 310% at 106% 238%,
+    transparent 0 14px,rgba(63,71,77,.25) 15px,transparent 16px 23px);
+  mask-image:linear-gradient(90deg,transparent,#000 19%,#000 77%,transparent);
+}
+@media(max-width:650px){
+  .cover-overview .cover-link {display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
+  .cover-overview .cover-link svg {flex:none}
+}
