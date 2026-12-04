@@ -102,6 +102,10 @@
         {
           "name": "Antigravity",
           "icon": "/media/tool-icons/antigravity.svg"
+        },
+        {
+          "name": "n8n",
+          "icon": "/media/uploads/tool-icons/n8n.png"
         }
       ]
     },
