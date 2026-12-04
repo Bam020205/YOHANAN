@@ -85,6 +85,10 @@
         {
           "name": "GitHub",
           "icon": "/media/tool-icons/github.svg"
+        },
+        {
+          "name": "Sveltia CMS",
+          "icon": "/media/uploads/tool-icons/sveltia.png"
         }
       ]
     },
