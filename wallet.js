@@ -69,7 +69,7 @@ async function showWalletGuide() {
     cancelAnimationFrame(frame);
     guide.remove();
   }
-  for (const event of ['pointerdown','keydown','wheel','pagehide']) {
+  for (const event of ['keydown','pagehide']) {
     window.addEventListener(event, stop, {capture:true, passive:true, signal:events.signal});
   }
   motion.addEventListener('change', stop, {signal:events.signal});
