@@ -642,8 +642,25 @@ function updateEditorialMotion() {
 }
 
 let pendingScroll = false;
+function updatePhoneContrast() {
+  if (!toggle || toggle.hidden || menu.open) return;
+  const rect = toggle.getBoundingClientRect();
+  const layers = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  let remaining = 1, brightness = 0;
+  for (const layer of layers) {
+    if (layer.closest('.masthead')) continue;
+    const color = getComputedStyle(layer).backgroundColor.match(/^rgba?\(([^)]+)\)$/);
+    if (!color) continue;
+    const [r, g, b, alpha = 1] = color[1].split(',').map(Number);
+    brightness += remaining * alpha * (.2126*r + .7152*g + .0722*b);
+    remaining *= 1 - alpha;
+    if (!remaining) break;
+  }
+  toggle.classList.toggle('on-ink', brightness + remaining * 255 < 117);
+}
 function updateScroll() {
   pendingScroll = false;
+  updatePhoneContrast();
   updateEditorialMotion();
   if (stage && window.scrollY < stage.offsetHeight + 200) {
     const offset = moving() ? window.scrollY : 0;
@@ -654,9 +671,11 @@ function updateScroll() {
 function scheduleScroll() {
   if (!pendingScroll) { pendingScroll = true; requestAnimationFrame(updateScroll); }
 }
-if (stage || introduction) {
+if (toggle || stage || introduction) {
   window.addEventListener('scroll', scheduleScroll, {passive:true});
   window.addEventListener('resize', scheduleScroll);
+  window.addEventListener('pageshow', scheduleScroll);
+  scheduleScroll();
 }
 if (trace) {
   const observeSize = new ResizeObserver(() => { measureRoute(); scheduleScroll(); });
