@@ -25,6 +25,9 @@ writeFileSync(new URL('./journal/feed.xml', import.meta.url),
   `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Yohanan Times</title><link>${journalURL}</link><description>Journal entries by Abram Seneca</description>${feedItems.join('\n')}</channel></rss>\n`);
 const records = JSON.parse(readFileSync(new URL('./content/portfolio.json', import.meta.url), 'utf8'));
 const { settings, experiences } = records;
+const { categories: toolCategories = [] } = JSON.parse(
+  readFileSync(new URL('./content/tools.json', import.meta.url), 'utf8')
+);
 const projects = [...records.projects].sort(newest);
 const { selected, slides } = portfolioSelection(projects, experiences);
 const journalRoutes = new Set(journalPages.map(([route]) => route));
@@ -174,7 +177,16 @@ const pages = [
         ${settings.bio.slice(1).map(paragraph => `<p>${html(paragraph)}</p>`).join('')}
       </div>
       </div>
-    </section>`],
+    </section>
+    ${toolCategories.some(category => category.tools.length) ? `<section class="section tools-section dark" aria-labelledby="tools-title">
+      <div class="wrap tools-panel">
+        ${blurHeading('Tools I use', { level: 2, id: 'tools-title' })}
+        ${toolCategories.filter(category => category.tools.length).map(category => `<div class="tools-row">
+          <h3>${html(category.label)}</h3>
+          <ul>${category.tools.map(tool => `<li>${tool.icon ? `<img src="${root}${encodePath(tool.icon.slice(1))}" alt="" width="26" height="26" loading="lazy">` : ''}<span>${html(tool.name)}</span></li>`).join('')}</ul>
+        </div>`).join('')}
+      </div>
+    </section>` : ''}`],
   ['projects', 'Projects', 'Selected projects and case studies.', (root) => `
     <header class="portrait-cover cover-projects">
       <div class="cover-meta"><span>Selected work</span><span>Abram Seneca</span></div>

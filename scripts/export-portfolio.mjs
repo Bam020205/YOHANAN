@@ -39,9 +39,11 @@ function media(path, field) {
       : field.name === 'attachment'
         ? /\.(avif|gif|jpe?g|png|webp|pdf)$/i
         : /\.(mp4|webm)$/i;
-  if (!extension.test(path)) throw Error('Unsupported file type for ' + field.label + ': ' + path);
+  const bundledToolIcon = field.name === 'icon' && /^\/media\/tool-icons\/[a-z0-9-]+\.svg$/.test(path);
+  if (!bundledToolIcon && !extension.test(path)) throw Error('Unsupported file type for ' + field.label + ': ' + path);
   const destination = path.slice(1);
-  if (path.startsWith('/media/portfolio/')) uploads.set(destination, privatePath(destination));
+  if (path.startsWith('/media/portfolio/') || (field.name === 'icon' && path.startsWith('/media/uploads/tool-icons/')))
+    uploads.set(destination, privatePath(destination));
   else if (!existsSync(destination) || realpathSync(destination) !== resolve(destination))
     throw Error('Missing existing portfolio media: ' + path);
   return path;
@@ -109,6 +111,8 @@ const data = {
   experiences: entries('experiences'),
   settings: readRecord(settingsSchema.file, settingsSchema.fields),
 };
+const toolsSchema = config.collections.find(c => c.name === 'settings').files.find(file => file.name === 'tools');
+const tools = existsSync(resolve(source, toolsSchema.file)) ? readRecord(toolsSchema.file, toolsSchema.fields) : null;
 for (const [dest, original] of uploads) {
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(original, dest);
@@ -130,3 +134,5 @@ if (existsSync(mediaDir)) {
 }
 mkdirSync(dirname(index), { recursive: true });
 writeFileSync(index, JSON.stringify(data, null, 2) + '\n');
+
+if (tools) writeFileSync("content/tools.json", JSON.stringify(tools, null, 2) + '\n');

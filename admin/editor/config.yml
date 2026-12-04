@@ -210,3 +210,30 @@ collections:
           - {"name":"phone","label":"Displayed phone number","widget":"string","required":false}
           - {"name":"dial","label":"International dial number","widget":"string","required":false,"hint":"Include the country code, e.g. +639946642782.","pattern":["^\\+[1-9][0-9]{5,14}$","Use + followed by the country code and number."]}
           - {"name":"socials","label":"Social profiles","widget":"list","required":false,"collapsed":true,"fields":[{"name":"label","label":"Platform","widget":"string","required":true},{"name":"url","label":"Profile URL","widget":"string","required":true,"pattern":["^https?://[^\\s]+$","Enter a complete https:// or http:// address."]}]}
+      - name: tools
+        label: Tools I use
+        file: settings/tools.json
+        format: json
+        preview_path: about/
+        fields:
+          - name: categories
+            label: Categories
+            widget: list
+            required: false
+            summary: '{{fields.label}}'
+            fields:
+              - {name: label, label: Category name, widget: string}
+              - name: tools
+                label: Tools
+                widget: list
+                summary: '{{fields.name}}'
+                fields:
+                  - {name: name, label: Tool name, widget: string}
+                  - name: icon
+                    label: Icon
+                    widget: image
+                    required: false
+                    choose_url: false
+                    accept: 'image/png,image/jpeg,image/webp,image/avif,image/gif'
+                    media_folder: /media/uploads/tool-icons
+                    public_folder: /media/uploads/tool-icons

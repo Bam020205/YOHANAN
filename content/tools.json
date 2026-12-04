@@ -1,0 +1,118 @@
+{
+  "categories": [
+    {
+      "label": "Photo, video & design",
+      "tools": [
+        {
+          "name": "Photoshop",
+          "icon": "/media/tool-icons/photoshop.svg"
+        },
+        {
+          "name": "Lightroom",
+          "icon": "/media/tool-icons/lightroom.svg"
+        },
+        {
+          "name": "Canva",
+          "icon": "/media/tool-icons/canva.svg"
+        },
+        {
+          "name": "Premiere Pro",
+          "icon": "/media/tool-icons/premiere.svg"
+        },
+        {
+          "name": "DaVinci Resolve",
+          "icon": "/media/tool-icons/davinci-resolve.svg"
+        },
+        {
+          "name": "OBS Studio",
+          "icon": "/media/tool-icons/obs-studio.svg"
+        }
+      ]
+    },
+    {
+      "label": "Code editors & IDEs",
+      "tools": [
+        {
+          "name": "VS Code",
+          "icon": "/media/tool-icons/vscode.svg"
+        },
+        {
+          "name": "IntelliJ IDEA",
+          "icon": "/media/tool-icons/intellij.svg"
+        },
+        {
+          "name": "PyCharm",
+          "icon": "/media/tool-icons/pycharm.svg"
+        },
+        {
+          "name": "CLion",
+          "icon": "/media/tool-icons/clion.svg"
+        },
+        {
+          "name": "Eclipse IDE",
+          "icon": "/media/tool-icons/eclipse.svg"
+        }
+      ]
+    },
+    {
+      "label": "Databases & data tools",
+      "tools": [
+        {
+          "name": "Supabase",
+          "icon": "/media/tool-icons/supabase.svg"
+        },
+        {
+          "name": "DBeaver",
+          "icon": "/media/tool-icons/dbeaver.svg"
+        },
+        {
+          "name": "SQLite",
+          "icon": "/media/tool-icons/sqlite.svg"
+        },
+        {
+          "name": "PostgreSQL",
+          "icon": "/media/tool-icons/postgresql.svg"
+        }
+      ]
+    },
+    {
+      "label": "Version control & hosting",
+      "tools": [
+        {
+          "name": "Git",
+          "icon": "/media/tool-icons/git.svg"
+        },
+        {
+          "name": "GitHub",
+          "icon": "/media/tool-icons/github.svg"
+        }
+      ]
+    },
+    {
+      "label": "AI tools",
+      "tools": [
+        {
+          "name": "ChatGPT",
+          "icon": "/media/tool-icons/chatgpt.svg"
+        },
+        {
+          "name": "Claude",
+          "icon": "/media/tool-icons/claude.svg"
+        },
+        {
+          "name": "Antigravity",
+          "icon": "/media/tool-icons/antigravity.svg"
+        }
+      ]
+    },
+    {
+      "label": "Virtualization",
+      "tools": [
+        {
+          "name": "Oracle VirtualBox",
+          "icon": "/media/tool-icons/virtualbox.svg"
+        }
+      ]
+    }
+  ]
+}
