@@ -14,7 +14,7 @@ export function coverView(route, cover, {settings, identity, asset, script = '',
     ${script ? '<script defer src="' + text(script) + '"></script>' : ''}
     <img class="cover-subject" style="${positions}" src="${text(asset(cover.portrait))}" alt="${text(cover.alt)}" fetchpriority="high">
     <p class="cover-caption">${text(caption)}${signature ? '<em>' + text(signature) + '</em>' : ''}</p>
-    ${cta ? '<a class="cover-link" href="' + text(href) + '">' + text(cta) + ' ↘</a>' : ''}</header>`;
+    ${cta ? '<a class="cover-link" href="' + text(href) + '">' + text(cta) + ' <svg viewBox="0 0 16 16" aria-hidden="true" width="1em" height="1em" style="vertical-align:-0.15em;margin-left:0.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 4l8 8M12 5v7H5"/></svg></a>' : ''}</header>`;
 }
 
 export function renderBlocks(items, {asset, feeds, sections = []}) {
