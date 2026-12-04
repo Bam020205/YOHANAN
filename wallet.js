@@ -60,16 +60,35 @@ async function showWalletGuide() {
   pointer.alt = '';
   const bubble = document.createElement('span');
   guide.append(pointer, bubble);
-  document.body.append(guide);
+  const shade = document.createElement('div');
+  shade.className = 'guide-shade';
+  shade.setAttribute('aria-hidden', 'true');
+  document.body.append(shade, guide);
+  let highlighted = null;
+  function highlight(element) {
+    if (element !== highlighted) {
+      highlighted?.classList.remove('guide-highlight');
+      highlighted = element;
+      highlighted?.classList.add('guide-highlight');
+      shade.classList.toggle('visible', Boolean(element));
+    }
+    if (!element) return;
+    const r = element.getBoundingClientRect();
+    shade.style.backgroundImage = 'radial-gradient(ellipse ' + (r.width * .66 + 15) + 'px ' +
+      (r.height * .68 + 10) + 'px at ' + (r.left + r.width / 2) + 'px ' +
+      (r.top + r.height / 2) + 'px, transparent 65%, rgb(0 0 0 / 12%))';
+  }
 
   let x = innerWidth / 2, y = innerHeight / 2, target, frame, previous = performance.now();
   const events = new AbortController();
   function stop() {
     events.abort();
     cancelAnimationFrame(frame);
+    highlight(null);
+    shade.remove();
     guide.remove();
   }
-  for (const event of ['keydown','pagehide']) {
+  for (const event of ['keydown','pointerdown','pagehide']) {
     window.addEventListener(event, stop, {capture:true, passive:true, signal:events.signal});
   }
   motion.addEventListener('change', stop, {signal:events.signal});
@@ -84,6 +103,8 @@ async function showWalletGuide() {
     previous = now;
     x += (toX-x)*gain;
     y += (toY-y)*gain;
+    const arrived = rect && Math.hypot(x-toX, y-toY) < 18;
+    highlight(arrived ? target.closest('.gf-root') || target : null);
     guide.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
     bubble.style.left = (clamp(x+14,10,innerWidth-bubble.offsetWidth-10)-x)+'px';
     bubble.style.top = y+28+bubble.offsetHeight < innerHeight-8 ? '25px' : (-bubble.offsetHeight-8)+'px';
@@ -121,6 +142,7 @@ async function showWalletGuide() {
     await wait(duration);
   }
   guide.style.opacity = '0';
+  target = null;
   await wait(420);
   stop();
 }
