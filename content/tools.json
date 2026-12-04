@@ -89,6 +89,10 @@
         {
           "name": "Sveltia CMS",
           "icon": "/media/uploads/tool-icons/sveltia.png"
+        },
+        {
+          "name": "Vercel",
+          "icon": "/media/uploads/tool-icons/vercel.png"
         }
       ]
     },
