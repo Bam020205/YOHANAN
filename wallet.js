@@ -48,3 +48,80 @@ folder.addEventListener('pointerleave', () => {
   folder.style.removeProperty('--gf-px');
   folder.style.removeProperty('--gf-py');
 });
+
+async function showWalletGuide() {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches || document.body.classList.contains('motion-off') || document.hidden) return;
+  const guide = document.createElement('div');
+  guide.className = 'wallet-guide';
+  guide.setAttribute('aria-hidden', 'true');
+  const pointer = new Image();
+  pointer.src = './media/guide-pointer.png';
+  pointer.alt = '';
+  const bubble = document.createElement('span');
+  guide.append(pointer, bubble);
+  document.body.append(guide);
+
+  let x = innerWidth / 2, y = innerHeight / 2, target, frame, previous = performance.now();
+  const events = new AbortController();
+  function stop() {
+    events.abort();
+    cancelAnimationFrame(frame);
+    guide.remove();
+  }
+  for (const event of ['pointerdown','keydown','wheel','pagehide']) {
+    window.addEventListener(event, stop, {capture:true, passive:true, signal:events.signal});
+  }
+  motion.addEventListener('change', stop, {signal:events.signal});
+  document.addEventListener('visibilitychange', stop, {signal:events.signal});
+  const clamp = (v, min, max) => Math.max(min, Math.min(max,v));
+  function draw(now) {
+    if (document.body.classList.contains('motion-off')) return stop();
+    const rect = target?.getBoundingClientRect();
+    const toX = rect ? rect.left + rect.width * .5 : innerWidth / 2;
+    const toY = rect ? rect.top + rect.height * .5 : innerHeight / 2;
+    const gain = 1 - Math.exp(-Math.max(0,now - previous) / 155);
+    previous = now;
+    x += (toX-x)*gain;
+    y += (toY-y)*gain;
+    guide.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
+    bubble.style.left = (clamp(x+14,10,innerWidth-bubble.offsetWidth-10)-x)+'px';
+    bubble.style.top = y+28+bubble.offsetHeight < innerHeight-8 ? '25px' : (-bubble.offsetHeight-8)+'px';
+    frame = requestAnimationFrame(draw);
+  }
+  draw(previous);
+  const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+  const steps = [
+    ['Hello',null,1200],
+    ['If you want to learn more about me',null,2200],
+    ['click here!','.gf-hit',1700],
+    ['but if you want to be general','.gf-hit',1950],
+    ['click here!','.overview-link',1700],
+    ['oh and i left my phone here for you to use!',null,2700],
+    ['just open this up if you want:)','.menu-toggle',2350],
+    ['chichamoo chichame!','.menu-toggle',1700],
+  ];
+  for (const [message, selector, duration] of steps) {
+    if (events.signal.aborted) return;
+    bubble.style.opacity = '0';
+    await wait(230);
+    if (events.signal.aborted) return;
+    const next = selector ? document.querySelector(selector) : null;
+    if (selector && !next?.getClientRects().length) continue;
+    if (next !== target) {
+      target = next;
+      const rect = target?.getBoundingClientRect();
+      if (rect && (rect.top < 0 || rect.bottom > innerHeight)) target.scrollIntoView({block:'center',behavior:'smooth'});
+      if (rect && rect.top < 0 && selector === '.menu-toggle') window.scrollTo({top:0,behavior:'smooth'});
+      await wait(selector || message !== 'Hello' ? 650 : 0);
+    }
+    if (events.signal.aborted) return;
+    bubble.textContent = message;
+    bubble.style.opacity = '1';
+    await wait(duration);
+  }
+  guide.style.opacity = '0';
+  await wait(420);
+  stop();
+}
+showWalletGuide();
