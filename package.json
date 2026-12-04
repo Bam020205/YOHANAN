@@ -11,6 +11,7 @@
     "tailwindcss": "4.3.5"
   },
   "dependencies": {
+    "asciify-engine": "4.33.0",
     "entities": "8.1.0",
     "marked": "^18.3.0",
     "react": "^19.3.1",

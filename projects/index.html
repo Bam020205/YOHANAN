@@ -168,6 +168,155 @@
     <section id="fieldwork" class="intro-statement dark section" aria-label="Introduction">
       <div class="wrap reveal"><p class="eyebrow">Software &amp; robotics</p><p class="statement-words">I built an inventory manager for a sari-sari store, programmed a robot for a science fair, and worked with a team on a check-in app.<span class="wipe-ink" aria-hidden="true">I built an inventory manager for a sari-sari store, programmed a robot for a science fair, and worked with a team on a check-in app.</span></p></div>
     </section>
+    <section class="rover-study" aria-label="DeTerminator rover and Arduino sketch"><figure class="rover-preview"><canvas role="img" aria-label="DeTerminator rover rendered in colored dots"></canvas><img src="../media/determinator-cutout.webp" alt="DeTerminator rover with front sensors and tracks"><figcaption>TO FIND OUT</figcaption></figure><section class="rover-source"><h2>DeTerminator.ino</h2><pre tabindex="0" role="region" aria-label="Scrollable Arduino source code"><code>#include &lt;DHT.h&gt;
+#include &lt;CO2Sensor.h&gt;
+
+// ----- DHT22 -----
+#define DHTPIN A2
+#define DHTTYPE DHT22
+DHT dht(DHTPIN, DHTTYPE);
+
+// ----- CO₂ Sensor -----
+CO2Sensor co2Sensor(A0, 0.99, 100); // Pin A0, EMA Alpha 0.99, RZero 100
+
+// ----- Ultrasonic Sensor 1 -----
+#define TRIG1 3
+#define ECHO1 4
+
+// ----- Ultrasonic Sensor 2 -----
+#define TRIG2 A3
+#define ECHO2 13
+
+// ----- Motor Driver -----
+#define IN1 6
+#define IN2 7
+#define IN3 8
+#define IN4 9
+#define ENA 10
+#define ENB 11
+
+// ----- Buzzer -----
+#define BUZZER_PIN 5
+
+// ----- Thresholds -----
+#define CO2_THRESHOLD 600   // ppm
+#define HUMIDITY_THRESHOLD 90.0 // %
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(&quot;=== Robot Initialized ===&quot;);
+
+  dht.begin();
+  co2Sensor.calibrate();
+
+  pinMode(TRIG1, OUTPUT);
+  pinMode(ECHO1, INPUT);
+  pinMode(TRIG2, OUTPUT);
+  pinMode(ECHO2, INPUT);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  analogWrite(ENA, 150); // Motor speed control
+  analogWrite(ENB, 150);
+}
+
+void loop() {
+  float humidity = dht.readHumidity();
+  int co2 = co2Sensor.read();
+
+  Serial.print(&quot;Humidity: &quot;);
+  Serial.print(humidity);
+  Serial.print(&quot;% | CO2: &quot;);
+  Serial.print(co2);
+  Serial.println(&quot; ppm&quot;);
+
+  float dist1 = getDistance(TRIG1, ECHO1);
+  float dist2 = getDistance(TRIG2, ECHO2);
+
+  Serial.print(&quot;Dist1: &quot;);
+  Serial.print(dist1);
+  Serial.print(&quot; cm | Dist2: &quot;);
+  Serial.println(dist2);
+
+  // Detection condition
+  if (co2 &gt;= CO2_THRESHOLD &amp;&amp; humidity &gt;= HUMIDITY_THRESHOLD) {
+    stopMotors();
+    Serial.println(&quot;Condition met: High CO2 &amp; High Humidity. Alarm ON...&quot;);
+    for (int i = 0; i &lt; 30; i++) { // 30 seconds alarm
+      digitalWrite(BUZZER_PIN, HIGH);
+      delay(500);
+      digitalWrite(BUZZER_PIN, LOW);
+      delay(500);
+    }
+    while (true); // Stop completely
+  }
+
+  // Obstacle avoidance
+  if (dist1 &lt; 20 || dist2 &lt; 20) {
+    stopMotors();
+    delay(300);
+    if (dist1 &lt; dist2) {
+      turnRight();
+    } else {
+      turnLeft();
+    }
+    delay(500);
+  } else {
+    moveForward();
+  }
+
+  delay(100);
+}
+
+// ----- Get Distance -----
+float getDistance(int trigPin, int echoPin) {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH, 30000);
+  float distance = duration * 0.034 / 2;
+  if (distance == 0) distance = 400; // No reading
+  return distance;
+}
+
+// ----- Motor Control -----
+void moveForward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+void turnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}</code></pre></section></section><script type="module" src="../media/rover-preview.js"></script>
     <section class="section editorial-content dark project-index" aria-label="Project index"><div class="project-rail"><div class="wrap"><div class="work-grid"><article class="work work-inventory reveal">
       <a href="../projects/inventory/index.html">
         <div class="work-image"><img src="../media/portfolio/inventory-window.webp" alt="The Shop Inventory Manager product form and stock table in the original screen recording" loading="lazy"><span class="work-arrow" aria-hidden="true"><svg class="arrow arrow-out" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 16 16 4M5 4h11v11"/></svg></span></div>

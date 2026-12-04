@@ -681,3 +681,13 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .custom-page img {max-width:100%;height:auto}
 .custom-page li {margin-block:.6em}
 .custom-page a {text-decoration:underline}
+
+.rover-study {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(26rem,44vw,40rem);background:#000;color:#eee}
+.rover-preview {position:relative;margin:0;min-width:0}
+.rover-preview canvas,.rover-preview img {position:absolute;inset:0;width:100%;height:calc(100% - 4rem);object-fit:contain;mask:url("media/determinator-cutout.webp") center/contain no-repeat}
+.rover-preview figcaption {position:absolute;bottom:1.4rem;width:100%;text-align:center;font:300 clamp(1rem,1.7vw,1.6rem)/1.2 Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.22em}
+.rover-source {display:flex;flex-direction:column;min-height:0;min-width:0;background:#101010;border-left:1px solid #333;color:#ddd}
+.rover-source h2 {margin:0;padding:1rem 1.4rem;border-bottom:1px solid #333;font:500 .85rem/1.5 monospace;letter-spacing:.02em}
+.rover-source pre {margin:0;flex:1;min-height:0;overflow:auto;padding:1.4rem;white-space:pre;scrollbar-color:#777 #181818;font:400 clamp(.76rem,1vw,.94rem)/1.65 monospace}
+.rover-source pre:focus-visible {outline:1px solid white;outline-offset:-2px}
+@media(max-width:600px){.rover-study{grid-template-columns:1fr;grid-auto-rows:min(85vw,24rem)}.rover-source{border-left:0;border-top:1px solid #333}}
