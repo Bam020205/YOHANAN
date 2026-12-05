@@ -21,6 +21,7 @@
   const compact = matchMedia('(max-width:650px)');
 
   function layout() {
+    if (cover.querySelector('.cover-letter-run')) return;
     const base = layer.getBoundingClientRect();
     const size = parseFloat(getComputedStyle(cover.querySelector('.cover-sentence')).fontSize);
     layer.style.fontSize = size / 2 + 'px';
@@ -65,6 +66,71 @@
       Object.assign(notes[index].style, {left:position.left+'px',top:position.top+'px',visibility:'visible'});
     }
   }
+  // Animate temporary glyphs, then restore the original typography and text nodes.
+  const portrait = cover.querySelector('.cover-subject');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const enabled = () => !reduced.matches && !document.body.classList.contains('motion-off');
+  async function enter() {
+    if (!enabled()) return;
+    cover.classList.add('cover-preparing');
+    try { await portrait.decode(); } catch {}
+    cover.classList.remove('cover-preparing');
+    if (!enabled()) return;
+    layout();
+    const animations = [];
+    const replacements = [];
+    const ease = getComputedStyle(cover).getPropertyValue('--ease').trim();
+    function animate(el, frames, delay, duration) {
+      animations.push(el.animate(frames, { delay, duration, easing:ease, fill:'backwards' }));
+    }
+    animate(portrait, [{opacity:0,translate:'0 36px'}, {opacity:1,translate:'0 0'}], 0, 600);
+    function letters(el, start, spread, small) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      const count = Array.from(el.textContent.replace(/\s/g,'')).length;
+      let i = 0;
+      for (const node of nodes) {
+        const group = document.createElement('span');
+        group.className = 'cover-letter-run';
+        for (const token of node.data.split(/(\s+)/)) {
+          if (!token.trim()) { group.append(token); continue; }
+          const word = document.createElement('i');
+          word.className = 'cover-word';
+          group.append(word);
+          for (const char of token) {
+            const glyph = document.createElement('i');
+            glyph.className = 'cover-glyph';
+            glyph.textContent = char;
+            word.append(glyph);
+            const delay = start + spread * i++ / Math.max(1,count-1);
+            if (small) animate(glyph,[{translate:'0 -110%'},{translate:'0 0'}],delay,330);
+            else {
+              glyph.style.animation = 'letter-focus 500ms '+ease+' '+delay+'ms backwards';
+            }
+          }
+        }
+        node.replaceWith(group);
+        replacements.push([group,node]);
+      }
+    }
+    letters(cover.querySelector('.cover-title'),450,160,false);
+    letters(cover.querySelector('.cover-sentence'),540,160,false);
+    notes.forEach((note,i)=>letters(note,1050+220*i/Math.max(1,notes.length-1),250,true));
+    function finish() {
+      clearTimeout(timer);
+      observer.disconnect();
+      reduced.removeEventListener('change',finish);
+      animations.forEach(a=>a.cancel());
+      replacements.forEach(([group,node])=>group.replaceWith(node));
+      layout();
+    }
+    const observer = new MutationObserver(()=>{if (!enabled()) finish()});
+    const timer = setTimeout(finish,1850);
+    observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+    reduced.addEventListener('change',finish);
+  }
+  enter();
   new ResizeObserver(layout).observe(cover);
   compact.addEventListener('change', layout);
   document.fonts.ready.then(layout);

@@ -658,10 +658,30 @@ function updatePhoneContrast() {
   }
   toggle.classList.toggle('on-ink', brightness + remaining * 255 < 117);
 }
+const coverBackdrop = scrollCover && reactor?.querySelector('.reactor-backdrop');
+function updateCoverOcclusion() {
+  if (!coverBackdrop) return;
+  const bounds = coverBackdrop.getBoundingClientRect();
+  const artwork = coverBackdrop.querySelector('.reactor').getBoundingClientRect();
+  const left = Math.max(0,bounds.left,artwork.left);
+  const right = Math.min(innerWidth,bounds.right,artwork.right);
+  let edge = Math.max(0,bounds.top,artwork.top);
+  const bottom = Math.min(innerHeight,bounds.bottom,artwork.bottom);
+  for (const section of reactor.children) {
+    if (edge >= bottom || section === coverBackdrop) continue;
+    const rect = section.getBoundingClientRect();
+    if (rect.top > edge + .5 || rect.bottom <= edge || rect.left > left || rect.right < right) continue;
+    const style = getComputedStyle(section);
+    if (style.backgroundColor.startsWith('rgb(') && style.opacity === '1')
+      edge = rect.bottom;
+  }
+  reactor.classList.toggle('reactor-covered', edge >= bottom || right <= left);
+}
 function updateScroll() {
   pendingScroll = false;
   updatePhoneContrast();
   updateEditorialMotion();
+  updateCoverOcclusion();
   if (stage && window.scrollY < stage.offsetHeight + 200) {
     const offset = moving() ? window.scrollY : 0;
     stage.style.setProperty('--portrait-y', Math.min(offset * .1,55) + 'px');

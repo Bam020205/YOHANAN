@@ -402,8 +402,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .cover-link {right:3%;font-size:15px;border-bottom:1px solid;padding-bottom:4px;text-decoration:none}
 .cover-overview {height:min(49vw,610px);background:#f6f5f2;color:#161616}
 .cover-overview .cover-title {inset:9% 3% auto;font-size:21cqw}
-.cover-overview .cover-title span {display:block}
-.cover-overview .cover-title span+span {text-align:right;font-size:19cqw}
+.cover-overview .cover-title > span:not(.cover-letter-run) {display:block}
+.cover-overview .cover-title > span:not(.cover-letter-run)+span {text-align:right;font-size:19cqw}
 .cover-overview .cover-subject {height:108%;left:51%;bottom:-10%}
 @media(max-width:650px) {
  .portrait-cover {width:calc(100% - 32px);height:455px}
@@ -416,7 +416,7 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
  .cover-caption em {font-size:13px;margin-top:4px}
  .cover-projects .cover-caption {bottom:0;left:0;max-width:none;width:100%;padding:12px;background:#222;font-size:16px}
  .cover-overview .cover-title {top:14%;font-size:25cqw}
- .cover-overview .cover-title span+span {margin-top:.14em;font-size:24cqw}
+ .cover-overview .cover-title > span:not(.cover-letter-run)+span {margin-top:.14em;font-size:24cqw}
  .cover-overview .cover-subject {height:77%;bottom:15%;left:56%}
  .cover-overview .cover-caption {max-width:55%}
  .cover-link {font-size:12px}
@@ -458,7 +458,7 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 
 .cover-title,.cover-sentence {white-space:normal;text-wrap:balance}
 .cover-thoughts {position:absolute;inset:0;pointer-events:none;user-select:none;opacity:.32}
-.cover-thoughts span {
+.cover-thoughts > span {
   position:absolute;visibility:hidden;white-space:nowrap;
   font:550 1em/1.1 Inter,Arial,sans-serif;letter-spacing:-.035em;
 }
@@ -557,8 +557,6 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .editorial-page .footer {border-top-color:#494949}
 @media(prefers-reduced-motion:no-preference){
  .editorial-page.motion-off .portrait-cover > * {animation:none}
- .editorial-page:not(.motion-off) .cover-title {animation:editorial-arrival .8s var(--ease) both}
- .editorial-page:not(.motion-off) .cover-subject {animation:editorial-arrival 1s var(--ease) both}
  @keyframes editorial-arrival {from {opacity:0;translate:0 10px} to {opacity:1;translate:0 0}}
 }
 
@@ -720,3 +718,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .cover-overview .cover-link {display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
 .cover-overview .cover-link svg {flex:none}
 .front-page .overview-cover-band { position:relative; background:#dadada; }
+
+.cover-preparing :is(.cover-title,.cover-sentence,.cover-subject,.cover-thoughts) {opacity:0}
+.cover-word,.cover-glyph {display:inline-block;font:inherit;letter-spacing:inherit}
+.cover-thoughts .cover-word {overflow:clip;vertical-align:bottom}
+.reactor-covered .reactor * {animation-play-state:paused!important}
