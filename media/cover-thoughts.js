@@ -117,8 +117,38 @@
     const lines = title.children.length ? [...title.children] : [title];
     const total = lines.reduce((sum,line)=>sum+line.textContent.length,0);
     let start = 450;
+    const masks = [];
+    let letterIndex = 0;
     for (const line of lines) {
       const count = line.textContent.length;
+      if (page === 'overview' && line.firstChild?.nodeType === Node.TEXT_NODE) {
+        const original = line.firstChild;
+        const box = line.getBoundingClientRect();
+        const ink = getComputedStyle(line).color;
+        const range = document.createRange();
+        let offset = 0;
+        for (const character of original.data) {
+          range.setStart(original, offset);
+          offset += character.length;
+          range.setEnd(original, offset);
+          const bounds = range.getBoundingClientRect();
+          const mask = document.createElement('i');
+          mask.className = 'overview-letter-mask';
+          mask.setAttribute('aria-hidden','true');
+          mask.style.color = ink;
+          mask.style.left = (bounds.left-box.left)+'px';
+          const glyph = document.createElement('i');
+          glyph.textContent = character;
+          mask.append(glyph);
+          line.append(mask);
+          masks.push(mask);
+          animate(glyph,[{transform:'translateY(60%) skewY(3deg)',opacity:0},
+            {transform:'translateY(0) skewY(0deg)',opacity:1}],
+            450+150*letterIndex++/Math.max(1,total-1),350,'cubic-bezier(.22,1.12,.36,1)');
+        }
+        line.classList.add('overview-line-enter');
+        continue;
+      }
       const time = 500 * count / total;
       animate(line,[{clipPath:'inset(-10% 100% -10% -5%)'}, {clipPath:'inset(-10% -5% -10% -5%)'}],
         start,time,'steps('+Math.max(1,count)+', end)');
@@ -132,6 +162,8 @@
       observer.disconnect();
       reduced.removeEventListener('change',finish);
       animations.forEach(a=>a.cancel());
+      masks.forEach(mask=>mask.remove());
+      lines.forEach(line=>line.classList.remove('overview-line-enter'));
       replacements.forEach(([group,node])=>group.replaceWith(node));
       layout();
     }

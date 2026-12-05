@@ -723,3 +723,7 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .cover-word,.cover-glyph {display:inline-block;font:inherit;letter-spacing:inherit}
 .cover-thoughts .cover-word {overflow:clip;vertical-align:bottom}
 .reactor-covered .reactor * {animation-play-state:paused!important}
+.cover-overview .cover-title > span {position:relative}
+.overview-line-enter {color:transparent}
+.overview-letter-mask {position:absolute;top:0;overflow-y:clip;pointer-events:none}
+.overview-letter-mask,.overview-letter-mask > i {display:block;font:inherit;letter-spacing:inherit}
