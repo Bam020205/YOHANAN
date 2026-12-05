@@ -73,18 +73,18 @@
   async function enter() {
     if (!enabled()) return;
     cover.classList.add('cover-preparing');
-    try { await portrait.decode(); } catch {}
+    try { await Promise.all([portrait.decode(), document.fonts.ready]); } catch {}
     cover.classList.remove('cover-preparing');
     if (!enabled()) return;
     layout();
     const animations = [];
     const replacements = [];
     const ease = getComputedStyle(cover).getPropertyValue('--ease').trim();
-    function animate(el, frames, delay, duration) {
-      animations.push(el.animate(frames, { delay, duration, easing:ease, fill:'backwards' }));
+    function animate(el, frames, delay, duration, easing = ease) {
+      animations.push(el.animate(frames, { delay, duration, easing, fill:'backwards' }));
     }
-    animate(portrait, [{opacity:0,translate:'0 36px'}, {opacity:1,translate:'0 0'}], 0, 600);
-    function letters(el, start, spread, small) {
+    animate(portrait, [{opacity:0,translate:'0 36px'}, {opacity:1,translate:'0 0'}], 0, 450);
+    function letters(el, start, spread) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -104,19 +104,29 @@
             glyph.textContent = char;
             word.append(glyph);
             const delay = start + spread * i++ / Math.max(1,count-1);
-            if (small) animate(glyph,[{translate:'0 -110%'},{translate:'0 0'}],delay,330);
-            else {
-              glyph.style.animation = 'letter-focus 500ms '+ease+' '+delay+'ms backwards';
-            }
+            animate(glyph,[{translate:"0 -110%"},{translate:"0 0"}],delay,220);
           }
         }
         node.replaceWith(group);
         replacements.push([group,node]);
       }
     }
-    letters(cover.querySelector('.cover-title'),450,160,false);
-    letters(cover.querySelector('.cover-sentence'),540,160,false);
-    notes.forEach((note,i)=>letters(note,1050+220*i/Math.max(1,notes.length-1),250,true));
+    // Reveal the existing line boxes. Their shaping, wrapping and alignment
+    // stay identical throughout the entrance, including its final frame.
+    const title = cover.querySelector('.cover-title');
+    const lines = title.children.length ? [...title.children] : [title];
+    const total = lines.reduce((sum,line)=>sum+line.textContent.length,0);
+    let start = 450;
+    for (const line of lines) {
+      const count = line.textContent.length;
+      const time = 500 * count / total;
+      animate(line,[{clipPath:'inset(-10% 100% -10% -5%)'}, {clipPath:'inset(-10% -5% -10% -5%)'}],
+        start,time,'steps('+Math.max(1,count)+', end)');
+      start += time;
+    }
+    const statement = cover.querySelector('.cover-sentence');
+    animate(statement,[{opacity:0,filter:'blur(4px)'},{opacity:getComputedStyle(statement).opacity,filter:'blur(0px)'}],950,450);
+    notes.forEach((note,i)=>letters(note,1400+140*i/Math.max(1,notes.length-1),190));
     function finish() {
       clearTimeout(timer);
       observer.disconnect();
@@ -126,7 +136,7 @@
       layout();
     }
     const observer = new MutationObserver(()=>{if (!enabled()) finish()});
-    const timer = setTimeout(finish,1850);
+    const timer = setTimeout(finish,1950);
     observer.observe(document.body,{attributes:true,attributeFilter:['class']});
     reduced.addEventListener('change',finish);
   }
