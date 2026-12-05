@@ -51,6 +51,10 @@
         {
           "name": "Eclipse IDE",
           "icon": "/media/tool-icons/eclipse.svg"
+        },
+        {
+          "name": "Apache Netbeans",
+          "icon": "/media/uploads/tool-icons/Apache_NetBeans_Logo.svg.webp"
         }
       ]
     },
