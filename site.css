@@ -453,7 +453,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
     z-index:1;
     max-width:48%;
   }
-  .cover-about .cover-sentence {font-size:clamp(24px,2.7cqw,42px);opacity:1}
+  /* Include the two 3% grid gutters excluded from About's container width. */
+  .cover-about .cover-sentence {font-size:clamp(24px,calc(3.6cqw + .216vw),58px)}
 }
 
 .cover-title,.cover-sentence {white-space:normal;text-wrap:balance}
