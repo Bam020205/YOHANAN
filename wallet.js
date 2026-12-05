@@ -6,7 +6,9 @@ if (['#fieldwork', '#selected', '#home-event', '#selected-title'].includes(locat
   location.replace(document.querySelector('.overview-link').href + location.hash);
 }
 
-function setOpen(open) {
+let guideOpenedFolder = false;
+function setOpen(open, preview = false) {
+  guideOpenedFolder = preview;
   folder.toggleAttribute('data-open', open);
   sheets.inert = !open;
   for (const button of controls) {
@@ -65,6 +67,11 @@ async function showWalletGuide() {
   shade.setAttribute('aria-hidden', 'true');
   document.body.append(shade, guide);
   let highlighted = null;
+  let visitedFolder = false;
+  function endFolderPreview() {
+    if (guideOpenedFolder && !sheets.contains(document.activeElement)) setOpen(false);
+    guideOpenedFolder = false;
+  }
   function highlight(element) {
     if (element !== highlighted) {
       highlighted?.classList.remove('guide-highlight');
@@ -82,6 +89,7 @@ async function showWalletGuide() {
   let x = innerWidth / 2, y = innerHeight / 2, target, frame, previous = performance.now();
   const events = new AbortController();
   function stop() {
+    endFolderPreview();
     events.abort();
     cancelAnimationFrame(frame);
     highlight(null);
@@ -102,7 +110,12 @@ async function showWalletGuide() {
     x += (toX-x)*gain;
     y += (toY-y)*gain;
     const arrived = rect && Math.hypot(x-toX, y-toY) < 18;
-    highlight(arrived ? target.closest('.gf-root') || target : null);
+    const pointingAtFolder = target && folder.contains(target);
+    if (arrived && pointingAtFolder && !visitedFolder) {
+      visitedFolder = true;
+      if (!folder.hasAttribute('data-open')) setOpen(true, true);
+    }
+    highlight(pointingAtFolder && visitedFolder ? folder : arrived ? target : null);
     guide.style.transform = 'translate3d('+x+'px,'+y+'px,0)';
     bubble.style.left = (clamp(x+14,10,innerWidth-bubble.offsetWidth-10)-x)+'px';
     bubble.style.top = y+28+bubble.offsetHeight < innerHeight-8 ? '25px' : (-bubble.offsetHeight-8)+'px';
@@ -128,6 +141,7 @@ async function showWalletGuide() {
     const next = selector ? document.querySelector(selector) : null;
     if (selector && !next?.getClientRects().length) continue;
     if (next !== target) {
+      endFolderPreview();
       target = next;
       const rect = target?.getBoundingClientRect();
       if (rect && (rect.top < 0 || rect.bottom > innerHeight)) target.scrollIntoView({block:'center',behavior:'smooth'});
