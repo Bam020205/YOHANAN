@@ -180,6 +180,32 @@
       "galleryHeading": "From the hackathon",
       "galleryIntro": "Start with the two-device demo, then take a look around the room where we built it.",
       "categoryId": "web-application-hackathon"
+    },
+    {
+      "slug": "proof-finder",
+      "title": "Proof Finder",
+      "category": "Web application · Hackathon",
+      "date": "2026-12-08",
+      "intro": "Proof Finder is a Windows 98–inspired website for learning and practicing propositional logic. Enter your premises and conclusion, and the solver shows how to reach the conclusion step by step, with the rule used on each line. You can also try the four-question quiz to check your own proofs and earn points for finding shorter solutions.",
+      "cover": "/media/portfolio/pasted-image-1796701603917.png",
+      "alt": "UI of the Website",
+      "tools": "Java, Javascript, HTML, CSS, Git, Github, Vercel, Webworkers",
+      "details": [],
+      "gallery": [
+        {
+          "image": "/media/portfolio/948589102_2095249617797956_5435685715622056029_n.jpg",
+          "alt": "Scannable QR code",
+          "caption": "Scan this QR code for the website:)"
+        }
+      ],
+      "liveUrl": "https://proof-finder-win98.vercel.app/",
+      "repoUrl": "https://github.com/Bam020205/proof-finder",
+      "showOnOverview": true,
+      "showInSlider": true,
+      "sliderFit": "cover",
+      "extraSlides": [],
+      "galleryLayout": "inline",
+      "categoryId": "web-application-hackathon"
     }
   ],
   "experiences": [
