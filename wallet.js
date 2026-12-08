@@ -54,6 +54,13 @@ folder.addEventListener('pointerleave', () => {
 async function showWalletGuide() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || document.body.classList.contains('motion-off') || document.hidden) return;
+  try {
+    const guideSessionKey = 'portfolio-guide-shown';
+    if (sessionStorage.getItem(guideSessionKey)) return;
+    sessionStorage.setItem(guideSessionKey, '1');
+  } catch {
+    // Keep the guide available when browser settings block session storage.
+  }
   const guide = document.createElement('div');
   guide.className = 'wallet-guide';
   guide.setAttribute('aria-hidden', 'true');
