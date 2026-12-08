@@ -190,7 +190,20 @@
       "cover": "/media/portfolio/pasted-image-1796701603917.png",
       "alt": "UI of the Website",
       "tools": "Java, Javascript, HTML, CSS, Git, Github, Vercel, Webworkers",
-      "details": [],
+      "details": [
+        {
+          "heading": "Short description",
+          "text": "A Windows 98–inspired web app that finds step-by-step logic proofs and lets students practice writing their own."
+        },
+        {
+          "heading": "Project description",
+          "text": "Proof Finder was built for a discrete mathematics assignment to help students understand how a conclusion follows from a set of premises. Enter a propositional logic argument, and the solver uses breadth-first search to look for a short proof. Every derived line shows the rule applied and the earlier lines it used.\n\nThe website also has a four-question quiz where students submit their own proofs. Each problem awards 5 points for a shortest valid proof, 4 for a longer valid proof, or 0 for an incorrect or incomplete proof. The Windows 98 theme includes a pixel cursor that introduces the solver and quiz on the first visit of each tab session."
+        },
+        {
+          "heading": "Technicality",
+          "text": "Proof Finder runs in the browser using JavaScript. When a user enters premises and a conclusion, the parser turns each formula into an expression tree that preserves how its operators and parentheses are grouped. The proof engine compares these trees against the rules of inference and replacement. For example, Modus Ponens can derive `Q` from `P → Q` only when `P` is also available as a proof line.\n\nThe solver uses breadth-first search in a Web Worker so the page stays responsive. Each search state keeps the premises and all formulas derived along that path. Since each move adds one line, the search checks shorter proofs first within its configured limits. Once it reaches the conclusion, the app shows the steps, the rule used at each step, and the lines it relied on. The quiz uses the same rule checker to award 5 points for a shortest valid proof, 4 for a longer valid proof, or 0 for an invalid or incomplete proof."
+        }
+      ],
       "gallery": [
         {
           "image": "/media/portfolio/948589102_2095249617797956_5435685715622056029_n.jpg",
