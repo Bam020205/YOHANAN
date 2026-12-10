@@ -82,6 +82,7 @@ function views(root) {
 }
 
 const certs = JSON.parse(readFileSync(new URL('./certifications/records.json', import.meta.url), 'utf8'));
+const contributions = JSON.parse(readFileSync(new URL('./content/github-contributions.json', import.meta.url), 'utf8'));
 function credentials(root) {
   const issuers = [...new Set(certs.map(c => c.issuer))];
   const issuerLabel = name => copy.issuers?.find(i => i.name === name)?.display || name;
@@ -147,7 +148,16 @@ function aboutSections(root) {
     if (kind === 'tools') {
       const tools = toolCategories.filter(c => c.tools?.length).map(c =>
         `<div class="tools-row"><h3>${html(c.label)}</h3><ul>${c.tools.map(t => `<li>${t.icon ? '<img src="' + asset(root,t.icon) + '" alt="" width="26" height="26" loading="lazy">' : ''}<span>${html(t.name)}</span></li>`).join('')}</ul></div>`).join('');
-      return tools ? `<section class="section tools-section dark"><div class="wrap tools-panel">${title}${tools}</div></section>` : '';
+      return tools ? `<section class="section tools-section dark"><div class="wrap tools-panel">${title}${tools}</div></section>
+        <section class="section github-activity" aria-labelledby="github-activity-title">
+          <div class="wrap">
+            <h2 id="github-activity-title">GitHub contributions</h2>
+            <a class="github-calendar" href="https://github.com/Bam020205#js-contribution-activity">
+              <span>View activity on GitHub ${arrow()}</span><small>Through <time datetime="${html(contributions.asOf)}">${html(contributions.asOf)}</time></small>
+              <span class="contribution-grid" aria-hidden="true">${contributions.days.map(([date, level, label]) => `<i data-level="${level}" title="${html(date + ' · ' + label)}"></i>`).join('')}</span>
+            </a>
+          </div>
+        </section>` : '';
     }
     const body = kind === 'education' ? (aboutLayout.schools || []).map(s => {
       const dates = [s.start, s.end].filter(Boolean).join('–') + (s.status === 'Current' && s.end ? ' expected' : '');
