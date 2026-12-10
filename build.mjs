@@ -198,8 +198,16 @@ const pages = [
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
       <div class="profile-note">
-        <h2>I build <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16"/></svg>Java applications</span> and work with <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>databases</span>.</h2>
-        <p>I’m Abram, a Computer Science student at Cavite State University, a <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM12 8V4m-4 9h1m6 0h1m-7 4h6"/></svg>robotics</span> enthusiast, and an active member of student tech communities. I’ve served in student government and continue to serve as a church leader.</p>
+        <h2 class="profile-title">Meet the human, Abram</h2>
+        <p class="profile-bio">Building backend and data systems with <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16"/></svg>Java, Python, and SQL</span>.
+          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>Aspiring Data Engineer</span>,
+          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM12 8V4m-4 9h1m6 0h1m-7 4h6"/></svg>robotics enthusiast</span>,
+          and active member of <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>student tech communities</span>.</p>
+        <dl class="home-stats" aria-label="Portfolio statistics">
+          <div><dt><a href="${pageUrl(root,'projects')}">Projects</a></dt><dd>${projects.length}</dd></div>
+          <div><dt><a href="${pageUrl(root,'certifications')}">Certificates</a></dt><dd>${certs.length}</dd></div>
+          <div><dt>Site visits</dt><dd data-visit-total aria-label="Visit count unavailable">—</dd></div>
+        </dl>
       </div>
       <img class="desk-portrait" src="${asset(root,'/media/portraits/home-profile.png')}" alt="Abram smiling in profile">
     </section>`;

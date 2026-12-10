@@ -205,6 +205,6 @@ function revealHomeText() {
       }
     }
   });
-  document.querySelectorAll('#wallet-title, .profile-note h2').forEach(heading => observer.observe(heading));
+  document.querySelectorAll('#wallet-title, .profile-bio').forEach(text => observer.observe(text));
 }
 revealHomeText();

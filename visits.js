@@ -1,5 +1,6 @@
 (() => {
   const footer = document.querySelector('[data-visit-count]');
+  const stat = document.querySelector('[data-visit-total]');
   const hosts = ['bam020205.github.io', 'abramseneca.vercel.app', 'bamportfolio-two.vercel.app', 'bamportfolio-1zg2.vercel.app'];
   if (!footer || !hosts.includes(location.hostname)) return;
 
@@ -20,6 +21,10 @@
   }
 
   function display(total, cached = false) {
+    if (stat) {
+      stat.textContent = total.toLocaleString('en-US');
+      stat.removeAttribute('aria-label');
+    }
     footer.textContent = total.toLocaleString('en-US') + (total === 1 ? ' visit' : ' visits') + ' across my sites';
     footer.title = cached ? 'Last available visit count' : 'Combined visits to this portfolio on GitHub Pages and Vercel';
     footer.hidden = false;
