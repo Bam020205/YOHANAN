@@ -729,20 +729,23 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
 .cover-letter-mask {position:absolute;top:0;overflow-y:clip;pointer-events:none}
 .cover-letter-mask,.cover-letter-mask > i {display:block;font:inherit;letter-spacing:inherit}
 
-.github-activity h2 {margin-bottom:.85rem}
+.github-activity {--paper:#000}
+.github-activity h2 {margin-bottom:.85rem;text-align:center}
 .github-calendar {
   display:grid;
   grid-template-columns:1fr auto;
   align-items:baseline;
   gap:.7rem;
   max-width:46rem;
+  margin-inline:auto;
   padding:clamp(.8rem,2.5vw,1.4rem);
-  border:1px solid #1113;
+  border:1px solid var(--line);
   border-radius:14px;
   background:transparent;
+  color:var(--ink);
   text-decoration:none;
 }
-.github-calendar small {color:#525252}
+.github-calendar small {color:var(--muted)}
 .contribution-grid {
   display:grid;
   grid-column:1/-1;
@@ -751,8 +754,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   grid-auto-flow:column;
   gap:clamp(1px,.3vw,3px);
 }
-.contribution-grid i {aspect-ratio:1;background:#1111;border-radius:1px}
-.contribution-grid [data-level="1"] {background:#aaa}
-.contribution-grid [data-level="2"] {background:#777}
-.contribution-grid [data-level="3"] {background:#444}
-.contribution-grid [data-level="4"] {background:#111}
+.contribution-grid i {aspect-ratio:1;background:#222;border-radius:1px}
+.contribution-grid [data-level="1"] {background:#666}
+.contribution-grid [data-level="2"] {background:#999}
+.contribution-grid [data-level="3"] {background:#ccc}
+.contribution-grid [data-level="4"] {background:#fff}

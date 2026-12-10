@@ -149,7 +149,7 @@ function aboutSections(root) {
       const tools = toolCategories.filter(c => c.tools?.length).map(c =>
         `<div class="tools-row"><h3>${html(c.label)}</h3><ul>${c.tools.map(t => `<li>${t.icon ? '<img src="' + asset(root,t.icon) + '" alt="" width="26" height="26" loading="lazy">' : ''}<span>${html(t.name)}</span></li>`).join('')}</ul></div>`).join('');
       return tools ? `<section class="section tools-section dark"><div class="wrap tools-panel">${title}${tools}</div></section>
-        <section class="section github-activity" aria-labelledby="github-activity-title">
+        <section class="section github-activity dark" aria-labelledby="github-activity-title">
           <div class="wrap">
             <h2 id="github-activity-title">GitHub contributions</h2>
             <a class="github-calendar" href="https://github.com/Bam020205#js-contribution-activity">

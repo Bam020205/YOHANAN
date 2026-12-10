@@ -807,3 +807,39 @@ function installControlLenses() {
   }
 }
 installControlLenses();
+
+function refreshContributionCalendar() {
+  const calendar = document.querySelector('.github-calendar');
+  if (!calendar) return;
+
+  const grid = calendar.querySelector('.contribution-grid');
+  const dateLabel = calendar.querySelector('time');
+  async function refresh() {
+    try {
+      const response = await fetch('/api/github-contributions', { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return;
+      const { asOf, days } = await response.json();
+      if (!Array.isArray(days) || !days.length || asOf < dateLabel.dateTime) return;
+
+      const cells = document.createDocumentFragment();
+      days.forEach(([date, level, label], index) => {
+        const cell = document.createElement('i');
+        cell.dataset.level = level;
+        cell.title = `${date} · ${label}`;
+        if (index === 0) cell.style.gridRowStart = new Date(`${date}T00:00:00Z`).getUTCDay() + 1;
+        cells.append(cell);
+      });
+      grid.replaceChildren(cells);
+      dateLabel.dateTime = asOf;
+      dateLabel.textContent = asOf;
+    } catch {
+      // Keep the last rendered calendar if the live endpoint is unavailable.
+    }
+  }
+
+  refresh();
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 10 * 60 * 1000);
+}
+refreshContributionCalendar();
