@@ -194,7 +194,7 @@ const pages = [
       <header class="wallet-heading">
         <h1 id="wallet-title"><span><i>B</i>uilding with</span><span><i>H</i>umanity</span></h1>
         <p class="scholar">Data Engineering PH Scholar · Aspiring Java Backend Engineer · SQL &amp; Database Development</p>
-        <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview <span aria-hidden="true">↗</span></a>
+        <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a>
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
       <div class="profile-note">

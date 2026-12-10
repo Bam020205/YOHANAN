@@ -205,6 +205,6 @@ function revealHomeText() {
       }
     }
   });
-  document.querySelectorAll('.masthead a,.menu-toggle,#wallet-title,.scholar,.overview-link,.profile-note h2,.profile-note p,.gf-title,.gf-meta,.gf-sheet-name,.gf-sheet-meta,.footer a,.footer p:not([data-visit-count]),.footer-base > span,.grace').forEach(el => observer.observe(el));
+  document.querySelectorAll('#wallet-title, .profile-note h2').forEach(heading => observer.observe(heading));
 }
 revealHomeText();
