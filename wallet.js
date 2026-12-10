@@ -166,3 +166,45 @@ async function showWalletGuide() {
   stop();
 }
 showWalletGuide();
+
+// Reveal each passage once, then restore its original text and typography.
+function revealHomeText() {
+  if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (document.body.classList.contains('motion-off')) continue;
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.data.trim() && !node.parentElement.closest('svg,[aria-hidden="true"]')) nodes.push(node);
+      }
+      const count = nodes.reduce((sum, node) => sum + node.length, 0);
+      const stagger = Math.min(38, 620 / count);
+      let index = 0;
+      for (const node of nodes) {
+        const run = document.createElement('span');
+        run.className = 'home-run';
+        for (const part of node.data.split(/(\s+)/u)) {
+          if (!part.trim()) { run.append(part); continue; }
+          const word = document.createElement('span');
+          word.className = 'home-word';
+          for (const letter of part) {
+            const glyph = document.createElement('span');
+            glyph.className = 'home-letter';
+            glyph.style.setProperty('--focus-delay', index++ * stagger + 'ms');
+            glyph.textContent = letter;
+            word.append(glyph);
+          }
+          run.append(word);
+        }
+        node.replaceWith(run);
+        setTimeout(() => run.replaceWith(node), 1280);
+      }
+    }
+  });
+  document.querySelectorAll('.masthead a,.menu-toggle,#wallet-title,.scholar,.overview-link,.profile-note h2,.profile-note p,.gf-title,.gf-meta,.gf-sheet-name,.gf-sheet-meta,.footer a,.footer p:not([data-visit-count]),.footer-base > span,.grace').forEach(el => observer.observe(el));
+}
+revealHomeText();

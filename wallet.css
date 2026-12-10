@@ -467,9 +467,9 @@ body .gf-root.guide-highlight { filter:grayscale(1) drop-shadow(0 0 9px white); 
 .wallet-landing:before {content:"";position:absolute;inset:0 0 0 55.5%;background:linear-gradient(110deg,#1111,#1115),url('./media/half-background.png') 49.4% 50% / 229% 100% no-repeat,#666}
 .wallet-page .wallet-heading {position:absolute;z-index:3;left:4.3%;top:19%;width:35%;text-align:left}
 .wallet-page #wallet-title {font:400 clamp(49px,4.75vw,103px)/1.06 "Bodoni MT Condensed","Bodoni MT",Georgia,serif;text-transform:uppercase;letter-spacing:-.055em}
-.wallet-page #wallet-title span {display:block;white-space:nowrap}
+.wallet-page #wallet-title > span {display:block;white-space:nowrap}
 .wallet-page #wallet-title i {font:400 1.57em/.76 "Edwardian Script ITC","Vivaldi",cursive;letter-spacing:-.08em;text-transform:none;vertical-align:-.08em}
-.wallet-page #wallet-title span+span {margin-top:.16em}
+.wallet-page #wallet-title > span+span {margin-top:.16em}
 .wallet-page .scholar {margin:22px 0 0;font:400 clamp(16px,1.37vw,23px)/1.42 Inter,Arial,sans-serif;letter-spacing:-.028em;color:#161616}
 .wallet-page .wallet-heading .overview-link {margin:22px 0 0;padding:12px 19px;gap:13px}.overview-link span{font:18px/1 Arial}
 .wallet-page .wallet-display {position:absolute;left:12.7%;bottom:9%;margin:0;padding:0;width:clamp(235px,17.7vw,370px);z-index:4}
@@ -529,5 +529,19 @@ body .gf-root.guide-highlight { filter:grayscale(1) drop-shadow(0 0 9px white); 
     display:block;
     margin:0 -8px 0 0;
     transform:none;
+  }
+}
+
+@media (max-width:760px) {
+  .wallet-page .wallet-landing { row-gap:0; }
+  .wallet-page .wallet-heading { margin-bottom:1.6rem; }
+}
+.home-word,.home-letter { display:inline-block; }
+@media (prefers-reduced-motion:no-preference) {
+  .wallet-page:not(.motion-off) .home-letter {
+    animation:letter-focus .62s var(--ease) var(--focus-delay,0ms) backwards;
+  }
+  .wallet-page:not(.motion-off) :is([data-visit-count]:not([hidden]),.wallet-guide span,.motion-toggle:not([hidden])) {
+    animation:letter-focus .62s var(--ease) backwards;
   }
 }
