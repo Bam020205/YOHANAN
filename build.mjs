@@ -192,17 +192,16 @@ const pages = [
     const sections = nav.filter(item => item.wallet);
     return `<section class="wallet-landing" aria-labelledby="wallet-title">
       <header class="wallet-heading">
-        <div class="name-intro" id="name-intro">
-          <canvas aria-hidden="true"></canvas><p id="intro-word">${html(identity.word)}</p>
-          <p id="intro-meaning">${html(identity.meaning)}</p>
-        </div>
-        <p class="eyebrow wallet-byline"><img src="${asset(root, identity.headshot)}" alt="" width="48" height="48">${display}</p>
-        ${blurHeading(settings.homeHeadline, { level: 1, id: 'wallet-title' })}
-        <p class="wallet-intro">${html(settings.homeBio)}</p>
-        ${settings.signature ? `<p class="wallet-signature">${html(settings.signature)}</p>` : ''}
-        <div class="overview-lens-track"><a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a></div>
+        <h1 id="wallet-title"><span><i>B</i>uilding with</span><span><i>H</i>umanity</span></h1>
+        <p class="scholar">Data Engineering PH Scholar · Aspiring Java Backend Engineer · SQL &amp; Database Development</p>
+        <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview <span aria-hidden="true">↗</span></a>
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
+      <div class="profile-note">
+        <h2>I build <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16"/></svg>Java applications</span> and work with <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>databases</span>.</h2>
+        <p>I’m Abram, a Computer Science student at Cavite State University, a <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM12 8V4m-4 9h1m6 0h1m-7 4h6"/></svg>robotics</span> enthusiast, and an active member of student tech communities. I’ve served in student government and continue to serve as a church leader.</p>
+      </div>
+      <img class="desk-portrait" src="${asset(root,'/media/portraits/home-profile.png')}" alt="Abram smiling in profile">
     </section>`;
   }],
   ['overview', 'Portfolio overview', settings.introduction, (root) => `
@@ -289,8 +288,7 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
   <link rel="stylesheet" href="${root}site.css">
   <link rel="stylesheet" href="${root}headings.css">${route === '' ? `
   <link rel="stylesheet" href="${root}wallet.css">
-  <link rel="stylesheet" href="${root}media/intro/intro.css">
-  <script src="${root}media/intro/intro.js" defer></script>
+
   ${nav.some(item => item.wallet) ? `<script src="${root}wallet.js" defer></script>` : ''}` : ''}${route === '' || route === 'about' ? `
   <link rel="preload" href="${root}media/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>` : ''}
   ${isJournal ? `<link rel="stylesheet" href="${root}journal.css"><link rel="alternate" type="application/rss+xml" title="${html(paper.title)}" href="${root}journal/feed.xml"><script defer src="${root}journal/signup.js"></script>` : `<link rel="stylesheet" href="${root}reactor.css">`}
@@ -300,7 +298,7 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
 <body id="top" class="${route === 'overview' ? 'front-page' : ['about', 'projects', 'experience'].includes(route) ? 'interior editorial-page' : route ? 'interior' : 'wallet-page'}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead wrap">
-    <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">${identity.logo ? `<img src="${asset(root,identity.logo)}" alt="${html(identity.mark)}">` : html(identity.mark)}</a>
+    <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">${!route ? 'AS' : identity.logo ? `<img src="${asset(root,identity.logo)}" alt="${html(identity.mark)}">` : html(identity.mark)}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${navLinks}</nav>
     <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden><svg width="15" height="19" viewBox="0 0 16 21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="1" width="12" height="19" rx="3.4"/><path d="M6 3.6h4m-3.7 14h3.4" stroke-linecap="round"/></svg>Menu</button>
   </header>
@@ -325,13 +323,13 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
     </div>
   </dialog>
   <div class="cursor-ring" aria-hidden="true"></div>
-  <main id="main" tabindex="-1" class="${isJournal ? 'journal-main' : 'reactor-stage'} ${route === 'about' ? 'about-stage' : route ? 'reading-stage' : ''}">${isJournal ? '' : reactorBackdrop()}${render(root)}</main>${isJournal ? `
+  <main id="main" tabindex="-1" class="${isJournal ? 'journal-main' : route ? 'reactor-stage' : 'home-sheet'} ${route === 'about' ? 'about-stage' : route ? 'reading-stage' : ''}">${isJournal || !route ? '' : reactorBackdrop()}${render(root)}</main>${isJournal ? `
   <section class="journal-signup" aria-labelledby="signup-title"><div><img src="${asset(root,paper.masthead)}" alt="${html(paper.alt)}"><h2 id="signup-title">${html(paper.signupTitle)}</h2><p>${html(paper.signupCopy)}</p></div><div>${paper.form && paper.account ? `<div class="ml-embedded" data-form="${html(paper.form)}" data-account="${html(paper.account)}"></div>` : ''}<p class="signup-help"><a href="${html(paper.signupUrl)}">Open signup form</a> · Confirm by email. Unsubscribe anytime.</p></div></section>` : ''}
   <footer class="footer dark">
     <div class="wrap footer-inner">
       <div class="footer-id"><a class="footer-name" href="${pageUrl(root)}">${name}</a><p>${html(settings.footerRole)} · ${html(settings.location)}</p><p data-visit-count hidden></p></div>
       ${settings.socials?.length ? (route ? `<div><p class="eyebrow">${html(copy.socialLabel)}</p>${socialLinks()}</div>` : `<div class="wallet-socials"><p class="eyebrow">${html(copy.socialLabel)}</p><nav aria-label="Social profiles">${socialLinks(true)}</nav></div>`) : ''}
-      <div><p class="eyebrow">${html(copy.contactHeading)}</p><a href="mailto:${email}">${html(copy.emailLabel)} ${arrow()}</a><a href="${pageUrl(root, 'contact')}">${html(copy.contactLabel)}</a></div>
+      ${route ? '' : '<div class="grace"><b>✦</b><span></span>Saved by grace.<br>Built with clarity.</div>'}<div${route ? '' : ' class="footer-contact"'}><p class="eyebrow">${html(copy.contactHeading)}</p><a href="mailto:${email}">${html(copy.emailLabel)} ${arrow()}</a><a href="${pageUrl(root, 'contact')}">${html(copy.contactLabel)}</a></div>
     </div>
     <div class="wrap footer-base"><span>© ${new Date().getFullYear()} ${display}</span><span>${html(copy.credit)}</span><button class="motion-toggle" hidden type="button">Pause motion</button><a href="#top">Back to top ${arrow('up')}</a></div>
   </footer>
