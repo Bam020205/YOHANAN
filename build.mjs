@@ -212,14 +212,14 @@ const pages = [
     ${cover(root,'about')}
     ${aboutSections(root)}`],
   ['projects', 'Projects', 'Selected projects and case studies.', (root) => `
-    ${cover(root,'projects')}
+    <div class="editorial-cover-band">${cover(root,'projects')}</div>
     ${pageIntro('projects')}
     ${projects.some(p => p.slug === 'determinator') ? `<section class="rover-study" aria-label="DeTerminator rover and Arduino sketch"><figure class="rover-preview"><canvas role="img" aria-label="DeTerminator rover rendered in colored dots"></canvas><img src="${root}media/determinator-cutout.webp" alt="DeTerminator rover with front sensors and tracks"><figcaption>TO FIND OUT</figcaption></figure><section class="rover-source"><h2>DeTerminator.ino</h2><pre tabindex="0" role="region" aria-label="Scrollable Arduino source code"><code>${html(readFileSync(new URL("./media/determinator.ino", import.meta.url),"utf8").trim())}</code></pre></section></section><script type="module" src="${root}media/rover-preview.js"></script>` : ''}
     <section class="section editorial-content dark project-index" aria-label="Project index"><div class="project-rail"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></div></section>${extraSections(root,'projects')}`],
   ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
     root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
   ['experience', 'Experience', 'Student organizations, volunteering, training, and academic achievements.', (root) => `
-    ${cover(root,'experience')}
+    <div class="editorial-cover-band">${cover(root,'experience')}</div>
     ${pageIntro('experience')}
     <div class="editorial-content dark experience-groups">${experiences.length ? views(root).experiencesPage(experiences) : '<p class="wrap section">Experience updates will appear here.</p>'}</div>${extraSections(root,'experience')}`],
   ['certifications', 'Certifications', 'Course accomplishments and certificates of attendance and participation.', (root) => `
