@@ -65,10 +65,10 @@ export function campusFeature(root, published, label = paper.title) {
   const article = latestCampusArticle(published);
   if (!article) return '';
   const href = root + 'journal/' + encodeURIComponent(article.slug) + '/index.html';
-  return `<section class="section wrap feature community" aria-labelledby="home-event">
+  return `<section class="community" aria-labelledby="home-event"><div class="section wrap feature">
     <figure class="reveal"><a href="${href}"><img loading="lazy" src="${picture(root,article.cover)}" alt="${escape(article.alt)}"></a></figure>
     <div class="feature-copy reveal"><p class="eyebrow">${escape(label)} · ${escape(article.category)}</p>
-    <h2 id="home-event">${escape(article.title)}</h2><p>${escape(article.storyExcerpt)}</p><a class="text-link" href="${href}">Read the journal entry</a></div></section>`;
+    <h2 id="home-event">${escape(article.title)}</h2><p>${escape(article.storyExcerpt)}</p><a class="text-link" href="${href}">Read the journal entry</a></div></div></section>`;
 }
 const picture=(root,path)=>escape(root+path.slice(1).split('/').map(encodeURIComponent).join('/'));
 const edition=(root,small=false)=>`<span class="edition${small?' edition-small':''}"><img class="journal-nameplate" src="${picture(root,paper.masthead)}" alt="${escape(paper.alt)}"> <i>- ${escape(paper.subtitle)}</i></span>`;
