@@ -22,7 +22,9 @@
 
   function display(total, cached = false) {
     if (stat) {
-      stat.textContent = total.toLocaleString('en-US');
+      const formatted = total.toLocaleString('en-US');
+      const current = stat.querySelector('.home-stat-final') ?? stat;
+      if (current.textContent !== formatted) stat.textContent = formatted;
       stat.removeAttribute('aria-label');
     }
     footer.textContent = total.toLocaleString('en-US') + (total === 1 ? ' visit' : ' visits') + ' across my sites';

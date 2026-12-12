@@ -208,3 +208,97 @@ function revealHomeText() {
   document.querySelectorAll('#wallet-title, .profile-bio').forEach(text => observer.observe(text));
 }
 revealHomeText();
+
+function rollHomeStat(value, delay) {
+  const total = value.textContent.trim();
+  if (!value.animate || document.body.classList.contains('motion-off') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  if (!/^\d[\d,]*$/.test(total)) return false;
+
+  const display = document.createElement('span');
+  display.className = 'home-stat-roll';
+  const finalValue = document.createElement('span');
+  finalValue.className = 'home-stat-final';
+  finalValue.textContent = total;
+  const wheels = document.createElement('span');
+  wheels.className = 'home-stat-wheels';
+  wheels.setAttribute('aria-hidden', 'true');
+  const tracks = [];
+
+  for (const [index, character] of Array.from(total).entries()) {
+    if (character === ',') {
+      wheels.append(character);
+      continue;
+    }
+
+    const wheel = document.createElement('span');
+    wheel.className = 'home-stat-wheel';
+    const track = document.createElement('span');
+    const steps = Number(character) + (index && character === '0' ? 10 : 0);
+    for (let step = 0; step <= steps + 1; step++) {
+      const digit = document.createElement('span');
+      digit.textContent = step % 10;
+      track.append(digit);
+    }
+    wheel.append(track);
+    wheels.append(wheel);
+    if (steps) tracks.push({track, steps});
+  }
+  if (!tracks.length) return true;
+
+  display.append(finalValue, wheels);
+  value.replaceChildren(display);
+  const animations = tracks.map(({track, steps}, index) => {
+    const stepHeight = 100 / (steps + 2);
+    return track.animate([
+      {transform:'translateY(0)', easing:'cubic-bezier(.18,.8,.29,1)'},
+      {transform:`translateY(-${(steps + .09) * stepHeight}%)`, offset:.84, easing:'ease-out'},
+      {transform:`translateY(-${steps * stepHeight}%)`},
+    ], {duration:780 + index * 32, delay, fill:'both'});
+  });
+  Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+    if (display.parentNode === value) display.replaceWith(total);
+  });
+  return true;
+}
+
+function revealHomePortraitAndStats() {
+  const stats = document.querySelector('.home-stats');
+  const portrait = document.querySelector('.wallet-page .desk-portrait');
+  if (!stats || !portrait || !window.IntersectionObserver ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.body.classList.contains('motion-off')) return;
+
+  function revealValue(value, delay) {
+    if (rollHomeStat(value, delay)) return;
+    // The site visits count can arrive after its slot enters the viewport.
+    const waitForCount = new MutationObserver(() => {
+      waitForCount.disconnect();
+      if (!rollHomeStat(value, 0)) waitForCount.observe(value, {childList:true, characterData:true, subtree:true});
+    });
+    waitForCount.observe(value, {childList:true, characterData:true, subtree:true});
+  }
+
+  const mobile = matchMedia('(max-width: 760px)');
+  const values = [...stats.querySelectorAll('dd')];
+  const statObserver = new IntersectionObserver(entries => {
+    let visibleIndex = 0;
+    for (const {target, intersectionRatio} of entries) {
+      if (intersectionRatio < .25) continue;
+      statObserver.unobserve(target);
+      if (target === stats) values.forEach(value => revealValue(value, 0));
+      else revealValue(target, visibleIndex++ * 160);
+    }
+  }, {threshold:.25});
+  if (mobile.matches) values.forEach(value => statObserver.observe(value));
+  else statObserver.observe(stats);
+
+  portrait.classList.add('home-portrait-pending');
+  const portraitObserver = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .2) return;
+    portraitObserver.disconnect();
+    portrait.classList.replace('home-portrait-pending', 'home-portrait-enter');
+  }, {threshold:.2});
+  portrait.decode().catch(() => {}).then(() => portraitObserver.observe(portrait));
+}
+revealHomePortraitAndStats();
