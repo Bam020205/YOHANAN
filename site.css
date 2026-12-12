@@ -485,8 +485,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   color:#17181a;font:600 15px/1 Inter,Arial,sans-serif;
 
 }
-.has-menu .menu-toggle:hover {filter:brightness(1.05)}
-.has-menu .menu-toggle:active {transform:translateY(1px)}
+.has-menu .menu-toggle:hover, .wallet-page .overview-link:hover {filter:brightness(1.05)}
+.has-menu .menu-toggle:active, .wallet-page .overview-link:active {transform:translateY(1px)}
 .front-page,.front-page .cover-overview {background:#dadada}
 .front-page .cover-overview {border-top:0}
 .cover-overview .cover-link {background:#151515;color:#fff;padding:9px 15px;border:0;border-radius:24px}

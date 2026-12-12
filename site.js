@@ -649,7 +649,11 @@ function updatePhoneContrast() {
   let remaining = 1, brightness = 0;
   for (const layer of layers) {
     if (layer.closest('.masthead')) continue;
-    const color = getComputedStyle(layer).backgroundColor.match(/^rgba?\(([^)]+)\)$/);
+    // The desktop homepage Menu sits over the darker half of the hero.
+    const onHomeBackdrop = layer.matches('.wallet-page .wallet-landing') &&
+      matchMedia('(min-width: 761px)').matches;
+    const color = getComputedStyle(layer, onHomeBackdrop ? '::before' : null)
+      .backgroundColor.match(/^rgba?\(([^)]+)\)$/);
     if (!color) continue;
     const [r, g, b, alpha = 1] = color[1].split(',').map(Number);
     brightness += remaining * alpha * (.2126*r + .7152*g + .0722*b);
