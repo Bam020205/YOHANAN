@@ -4,6 +4,10 @@ const panel = document.querySelector('.rover-preview');
 const canvas = panel.querySelector('canvas');
 const still = panel.querySelector('img');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let inView = false;
+let started = false;
+let disposed = false;
+let studio;
 const settings = {
   version: 1, aspectRatio: 'original', style: 'dots', cellSize: 7, charset: ' .:-=+*#%@',
   colorMode: 'source', ink: '#e6e3da',
@@ -15,23 +19,39 @@ const settings = {
   mask:{enabled:false,invert:false,shapes:[]}, lights:[], effects:{characterBloom:0},
   motion:{type:'none',speed:1,amount:1},hover:{effect:'trail',strength:.8,radius:.42,edgeSafe:false}
 };
+function sync() {
+  studio?.pause(!inView || reduced.matches || document.body.classList.contains('motion-off') || document.hidden);
+}
 async function start() {
-  const studio = await mountStudio(canvas, still.src, {settings,maxDimension:960});
+  const mounted = await mountStudio(canvas, still.src, {settings,maxDimension:960});
+  if (disposed) {
+    mounted.destroy();
+    return;
+  }
+  studio = mounted;
   studio.redraw();
   still.hidden = true;
-  function sync() {
-    studio.pause(reduced.matches || document.body.classList.contains('motion-off') || document.hidden);
-  }
-  const observer = new MutationObserver(sync);
-  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
-  reduced.addEventListener('change',sync);
-  document.addEventListener('visibilitychange',sync);
-  window.addEventListener('pagehide',event => {if (!event.persisted) {observer.disconnect(); studio.destroy()}});
   sync();
 }
-const visibility = new IntersectionObserver(entries => {
-  if (!entries.some(entry => entry.isIntersecting)) return;
-  visibility.disconnect();
-  start().catch(() => {canvas.hidden = true; still.hidden = false});
+const visibility = new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  if (inView && !started) {
+    started = true;
+    start().catch(() => {canvas.hidden = true; still.hidden = false});
+  }
+  sync();
 });
 visibility.observe(panel);
+const motion = new MutationObserver(sync);
+motion.observe(document.body,{attributes:true,attributeFilter:['class']});
+reduced.addEventListener('change',sync);
+document.addEventListener('visibilitychange',sync);
+window.addEventListener('pagehide',event => {
+  if (event.persisted) return;
+  disposed = true;
+  visibility.disconnect();
+  motion.disconnect();
+  reduced.removeEventListener('change',sync);
+  document.removeEventListener('visibilitychange',sync);
+  studio?.destroy();
+});

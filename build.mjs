@@ -219,7 +219,10 @@ const pages = [
           <div><dt>Site visits</dt><dd data-visit-total aria-label="Visit count unavailable">—</dd></div>
         </dl>
       </div>
-      <img class="desk-portrait" src="${asset(root,'/media/portraits/home-profile.png')}" alt="Abram smiling in profile">
+      <img class="desk-portrait" src="${asset(root,'/media/portraits/home-profile-1100.webp')}"
+        srcset="${[400,720,1100].map(width => asset(root,`/media/portraits/home-profile-${width}.webp`) + ' ' + width + 'w').join(', ')}"
+        sizes="(max-width: 760px) calc(55vw - 22px), max(537px, 74.6svh)"
+        width="1100" height="1556" fetchpriority="high" alt="Abram smiling in profile">
     </section>`;
   }],
   ['overview', 'Portfolio overview', settings.introduction, (root) => `

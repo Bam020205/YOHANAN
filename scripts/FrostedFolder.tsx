@@ -519,7 +519,7 @@ export function FrostedFolderLookbook({
             >
               <a className="ffl-in" href={open ? sh.href : undefined} tabIndex={open ? 0 : -1}>
                 <div className="ffl-photo">
-                  <img src={sh.image} alt={sh.alt || sh.title} width={502} height={759} decoding="async" draggable={false} style={{ maxWidth: "none", objectFit: sh.fit === "contain" ? "contain" : "cover" }} />
+                  <img src={sh.image} alt={sh.alt || sh.title} width={502} height={759} loading="lazy" decoding="async" draggable={false} style={{ maxWidth: "none", objectFit: sh.fit === "contain" ? "contain" : "cover" }} />
                 </div>
                 <div className="ffl-cap">
                   <span className="ffl-name">{sh.title}</span>

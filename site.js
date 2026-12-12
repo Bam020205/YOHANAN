@@ -430,11 +430,17 @@ if (copy && navigator.clipboard?.writeText) {
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = document.querySelector('.portrait-stage');
 const reactor = document.querySelector('.reactor-stage');
-if (reactor && 'IntersectionObserver' in window) {
-  const visibility = new IntersectionObserver(([entry]) => {
-    reactor.classList.toggle('reactor-resting', !entry.isIntersecting);
+const reactorBackdrop = reactor?.querySelector('.reactor-backdrop');
+const scrollCover = document.querySelector('.portrait-cover');
+if ('IntersectionObserver' in window && (reactorBackdrop || scrollCover)) {
+  const visibility = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      target.classList.toggle('ambient-offscreen', !isIntersecting);
+      if (target === reactorBackdrop && isIntersecting) scheduleScroll();
+    }
   });
-  visibility.observe(reactor.querySelector('.reactor-backdrop'));
+  if (reactorBackdrop) visibility.observe(reactorBackdrop);
+  if (scrollCover) visibility.observe(scrollCover);
 }
 const introduction = document.querySelector('#fieldwork');
 const motionButtons = document.querySelectorAll('.motion-toggle');
@@ -473,7 +479,6 @@ motionButtons.forEach(button => button.addEventListener('click', () => {
   try { sessionStorage.setItem('portfolio-motion', paused ? 'paused' : 'on'); } catch {}
   syncMotion();
 }));
-const scrollCover = document.querySelector('.portrait-cover');
 const clampProgress = value => Math.max(0, Math.min(1, value));
 const experienceBands = document.querySelector('.experience-groups');
 const experienceSections = experienceBands ? [...experienceBands.querySelectorAll(':scope > section')] : [];
@@ -662,17 +667,17 @@ function updatePhoneContrast() {
   }
   toggle.classList.toggle('on-ink', brightness + remaining * 255 < 117);
 }
-const coverBackdrop = scrollCover && reactor?.querySelector('.reactor-backdrop');
 function updateCoverOcclusion() {
-  if (!coverBackdrop) return;
-  const bounds = coverBackdrop.getBoundingClientRect();
-  const artwork = coverBackdrop.querySelector('.reactor').getBoundingClientRect();
+  if (!reactorBackdrop || reactorBackdrop.classList.contains('ambient-offscreen')) return;
+  const bounds = reactorBackdrop.getBoundingClientRect();
+  const artwork = reactorBackdrop.querySelector('.reactor').getBoundingClientRect();
   const left = Math.max(0,bounds.left,artwork.left);
   const right = Math.min(innerWidth,bounds.right,artwork.right);
   let edge = Math.max(0,bounds.top,artwork.top);
   const bottom = Math.min(innerHeight,bounds.bottom,artwork.bottom);
   for (const section of reactor.children) {
-    if (edge >= bottom || section === coverBackdrop) continue;
+    if (edge >= bottom) break;
+    if (section === reactorBackdrop) continue;
     const rect = section.getBoundingClientRect();
     if (rect.top > edge + .5 || rect.bottom <= edge || rect.left > left || rect.right < right) continue;
     const style = getComputedStyle(section);
@@ -680,6 +685,14 @@ function updateCoverOcclusion() {
       edge = rect.bottom;
   }
   reactor.classList.toggle('reactor-covered', edge >= bottom || right <= left);
+}
+if (reactorBackdrop || scrollCover) {
+  function syncAmbientVisibility() {
+    document.documentElement.classList.toggle('ambient-hidden', document.hidden);
+    if (!document.hidden) scheduleScroll();
+  }
+  document.addEventListener('visibilitychange', syncAmbientVisibility);
+  syncAmbientVisibility();
 }
 function updateScroll() {
   pendingScroll = false;

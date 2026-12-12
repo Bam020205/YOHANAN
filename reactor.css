@@ -66,7 +66,8 @@
   .motion-ready .energy-packet { animation: energy-packet 2s linear infinite; }
   .motion-ready .shutter { animation: shutter-gate 6s ease-in-out var(--delay) infinite; }
   .motion-ready .node-pulse { animation: node-pulse 6s ease-in-out infinite; }
-  .reactor-resting .reactor * { animation-play-state: paused; }
+  .reactor-backdrop.ambient-offscreen .reactor *,
+  .ambient-hidden .reactor * { animation-play-state: paused; }
   .letters-enter .type-line::after {
     content: ""; position: absolute; top: .16em; bottom: .05em; width: .055em; background: var(--signal); opacity: 0;
     animation: caret-travel var(--duration) steps(var(--count),end) var(--delay) both,
