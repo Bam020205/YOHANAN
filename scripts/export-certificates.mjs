@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, relative, sep, isAbsolute } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { publicationGuard } from './publication-guard.mjs';
 
 const source = realpathSync(process.argv[2]);
 const folder = 'media/credentials';
@@ -47,6 +48,7 @@ function readCertificate(filename) {
 }
 
 const files = (existsSync(resolve(source, 'certificates')) ? readdirSync(sourcePath('certificates')) : []).filter(name => name.endsWith('.json')).sort();
+publicationGuard(source).checkCertificates(previous.length, files);
 const records = files.map(readCertificate).sort((a,b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 for (const record of previous) {
   for (const path of [record.file, record.thumbnail]) {

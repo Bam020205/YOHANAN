@@ -2,8 +2,10 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { resolve, dirname, relative, sep, isAbsolute } from 'node:path';
 import { parseEntry } from '../journal.mjs';
+import { publicationGuard } from './publication-guard.mjs';
 
 const source = realpathSync(process.argv[2]);
+const guard = publicationGuard(source);
 const entries = 'journal/entries';
 const published = new Set();
 const usedUploads = new Set();
@@ -32,8 +34,9 @@ for (const file of files) {
   writeFileSync(resolve(entries,file),markdown);
   published.add(file);
 }
-for (const old of readdirSync(entries)) {
-  if (!old.endsWith('.md') || published.has(old)) continue;
+const removed = readdirSync(entries).filter(old => old.endsWith('.md') && !published.has(old));
+for (const old of removed) guard.requireDeletion('entries/' + old);
+for (const old of removed) {
   const slug = old.slice(0,-3);
   parseEntry(readFileSync(resolve(entries,old),'utf8'),slug);
   unlinkSync(resolve(entries,old));

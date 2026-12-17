@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { parse } from 'yaml';
+import { publicationGuard } from './publication-guard.mjs';
 
 // Export only the published fields and media referenced by the private CMS entries.
 const source = realpathSync(process.argv[2]);
@@ -143,6 +144,17 @@ for (const layout of ['overview-layout','about-layout']) {
   if (new Set(kinds).size !== kinds.length) throw Error(layout + ': each built-in section can appear only once.');
 }
 const toolsSchema = settingsFiles.find(file => file.name === 'tools');
+const guard = publicationGuard(source);
+guard.checkIdentity(previous.editorial?.identity, data.editorial.identity);
+for (const collection of ['projects', 'experiences', 'categories', 'projectCategories', 'groups', 'sections', 'pages', 'photos']) {
+  const { folder } = config.collections.find(c => c.name === collection);
+  const incoming = new Set(data[collection].map(entry => entry.slug));
+  for (const { slug } of previous[collection] || []) {
+    const file = folder + '/' + slug + '.json';
+    // Hidden pages and photos still have a private record.
+    if (!incoming.has(slug) && !existsSync(resolve(source, file))) guard.requireDeletion(file);
+  }
+}
 const tools = existsSync(resolve(source, toolsSchema.file)) ? readRecord(toolsSchema.file, toolsSchema.fields) : {categories: []};
 for (const [dest, original] of uploads) {
   mkdirSync(dirname(dest), { recursive: true });
