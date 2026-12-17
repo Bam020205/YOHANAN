@@ -647,15 +647,16 @@ function updateEditorialMotion() {
 }
 
 let pendingScroll = false;
-function updatePhoneContrast() {
-  if (!toggle || toggle.hidden || menu.open) return;
-  const rect = toggle.getBoundingClientRect();
+const brandLogo = document.querySelector('.masthead .brand img');
+function updateContrast(element) {
+  if (!element || element.hidden || menu?.open) return;
+  const rect = element.getBoundingClientRect();
   const layers = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
   let remaining = 1, brightness = 0;
   for (const layer of layers) {
     if (layer.closest('.masthead')) continue;
     // The desktop homepage Menu sits over the darker half of the hero.
-    const onHomeBackdrop = layer.matches('.wallet-page .wallet-landing') &&
+    const onHomeBackdrop = element === toggle && layer.matches('.wallet-page .wallet-landing') &&
       matchMedia('(min-width: 761px)').matches;
     const color = getComputedStyle(layer, onHomeBackdrop ? '::before' : null)
       .backgroundColor.match(/^rgba?\(([^)]+)\)$/);
@@ -665,7 +666,7 @@ function updatePhoneContrast() {
     remaining *= 1 - alpha;
     if (!remaining) break;
   }
-  toggle.classList.toggle('on-ink', brightness + remaining * 255 < 117);
+  element.classList.toggle('on-ink', brightness + remaining * 255 < 117);
 }
 function updateCoverOcclusion() {
   if (!reactorBackdrop || reactorBackdrop.classList.contains('ambient-offscreen')) return;
@@ -696,7 +697,8 @@ if (reactorBackdrop || scrollCover) {
 }
 function updateScroll() {
   pendingScroll = false;
-  updatePhoneContrast();
+  updateContrast(brandLogo);
+  updateContrast(toggle);
   updateEditorialMotion();
   updateCoverOcclusion();
   if (stage && window.scrollY < stage.offsetHeight + 200) {
@@ -712,6 +714,7 @@ if (toggle || stage || introduction) {
   window.addEventListener('scroll', scheduleScroll, {passive:true});
   window.addEventListener('resize', scheduleScroll);
   window.addEventListener('pageshow', scheduleScroll);
+  window.introComplete?.then(scheduleScroll);
   scheduleScroll();
 }
 if (trace) {

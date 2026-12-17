@@ -165,7 +165,6 @@ async function showWalletGuide() {
   await wait(420);
   stop();
 }
-showWalletGuide();
 
 // Reveal each passage once, then restore its original text and typography.
 function revealHomeText() {
@@ -174,6 +173,7 @@ function revealHomeText() {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
+      target.classList.remove('home-reveal-pending');
       if (document.body.classList.contains('motion-off')) continue;
       const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
       const nodes = [];
@@ -205,9 +205,11 @@ function revealHomeText() {
       }
     }
   });
-  document.querySelectorAll('#wallet-title, .profile-bio').forEach(text => observer.observe(text));
+  document.querySelectorAll('#wallet-title, .profile-bio').forEach(text => {
+    if (window.introComplete) text.classList.add('home-reveal-pending');
+    observer.observe(text);
+  });
 }
-revealHomeText();
 
 function rollHomeStat(value, delay) {
   const total = value.textContent.trim();
@@ -270,6 +272,7 @@ function revealHomePortraitAndStats() {
       document.body.classList.contains('motion-off')) return;
 
   function revealValue(value, delay) {
+    value.classList.remove('home-reveal-pending');
     if (rollHomeStat(value, delay)) return;
     // The site visits count can arrive after its slot enters the viewport.
     const waitForCount = new MutationObserver(() => {
@@ -281,6 +284,7 @@ function revealHomePortraitAndStats() {
 
   const mobile = matchMedia('(max-width: 760px)');
   const values = [...stats.querySelectorAll('dd')];
+  if (window.introComplete) values.forEach(value => value.classList.add('home-reveal-pending'));
   const statObserver = new IntersectionObserver(entries => {
     let visibleIndex = 0;
     for (const {target, intersectionRatio} of entries) {
@@ -301,4 +305,8 @@ function revealHomePortraitAndStats() {
   }, {threshold:.2});
   portrait.decode().catch(() => {}).then(() => portraitObserver.observe(portrait));
 }
-revealHomePortraitAndStats();
+Promise.resolve(window.introComplete).then(() => {
+  revealHomeText();
+  revealHomePortraitAndStats();
+  showWalletGuide();
+});

@@ -73,7 +73,7 @@
   async function enter() {
     if (!enabled()) return;
     cover.classList.add('cover-preparing');
-    try { await Promise.all([portrait.decode(), document.fonts.ready]); } catch {}
+    await Promise.allSettled([portrait.decode(), document.fonts.ready, window.introComplete]);
     cover.classList.remove('cover-preparing');
     if (!enabled()) return;
     layout();

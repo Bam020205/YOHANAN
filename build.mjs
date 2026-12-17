@@ -285,6 +285,9 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
   const project = projects.find(item => route === 'projects/' + item.slug);
   const share = story || project;
   const origin = 'https://abramseneca.vercel.app';
+  const preview = share?.cover || identity.share;
+  const previewUrl = origin + html(encodePath(preview));
+  const previewAlt = html(share?.alt || identity.shareAlt);
   // Journal excerpts already contain escaped text from the article renderer.
   const shareDescription = story?.excerpt ? story.excerpt.replaceAll('"', '&quot;') : html(description);
   const root = route ? '../'.repeat(route.split('/').length) : './';
@@ -302,13 +305,20 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${html(description)}">
   <meta name="theme-color" content="#ffffff">
+  ${identity.logo === '/media/doodles/face.webp' ? `<link rel="preload" as="image" href="${root}media/doodles/face.webp">
+  <script src="${root}media/mascot-intro.js"></script>` : ''}
   <meta property="og:type" content="${story ? 'article' : 'website'}">
   <meta property="og:title" content="${html(title)}">
   <meta property="og:description" content="${shareDescription}">
   <meta property="og:url" content="${origin}/${route ? route+'/' : ''}">
-  <meta property="og:image" content="${origin}${html(encodePath(share?.cover || identity.share))}">
-  <meta property="og:image:alt" content="${html(share?.alt || identity.shareAlt)}">
+  <meta property="og:image" content="${previewUrl}">
+  <meta property="og:image:alt" content="${previewAlt}">${preview === '/media/portfolio-social.png' ? `
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="2384">
+  <meta property="og:image:height" content="1486">` : ''}
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${previewUrl}">
+  <meta name="twitter:image:alt" content="${previewAlt}">
   ${identity.logo ? `<link rel="icon" href="${asset(root,identity.logo)}">` : ''}
   <title>${html(title)}${route ? ' | ' + name : ''}</title>
   <link rel="stylesheet" href="${root}site.css">
