@@ -1,19 +1,6 @@
 {
   "projects": [
     {
-      "slug": "glyph",
-      "title": "Glyph",
-      "category": "Desktop application",
-      "date": "2026-12-17",
-      "intro": "I built an offline Windows notebook where I can cover answers with tape, connect notes and share an interactive study page as a single HTML file.",
-      "overview": "I built Glyph to quiz myself with masking tape, track what I remember and see how my notes connect in a knowledge graph.",
-      "cover": "/media/glyph/tapes.webp",
-      "alt": "Glyph’s notebook workspace with two patterned tapes covering answers",
-      "tools": "Tauri 2 · Rust · React · TypeScript · SQLite",
-      "showOnOverview": true,
-      "showInSlider": false
-    },
-    {
       "slug": "determinator",
       "title": "DeTerminator",
       "category": "Robotics research",
@@ -65,6 +52,22 @@
       "galleryLayout": "inline",
       "localOriginal": "/media/determinator-original.mp4",
       "categoryId": "robotics-research"
+    },
+    {
+      "slug": "glyph",
+      "title": "Glyph",
+      "category": "Desktop application",
+      "date": "2026-12-17",
+      "intro": "I built an offline Windows notebook where I can cover answers with tape, connect notes and share an interactive study page as a single HTML file.",
+      "cover": "/media/glyph/tapes.webp",
+      "alt": "Glyph’s notebook workspace with two patterned tapes covering answers",
+      "tools": "Tauri 2 · Rust · React · TypeScript · SQLite",
+      "showOnOverview": true,
+      "overview": "I built Glyph to quiz myself with masking tape, track what I remember and see how my notes connect in a knowledge graph.",
+      "showInSlider": false,
+      "sliderFit": "cover",
+      "galleryLayout": "inline",
+      "categoryId": "desktop-application"
     },
     {
       "slug": "inventory",
