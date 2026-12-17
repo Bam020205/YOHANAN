@@ -1,5 +1,10 @@
 [
   {
+    "slug": "microsoft-headquarters",
+    "title": "Microsoft Headquarters",
+    "categoryId": "event"
+  },
+  {
     "slug": "building-osketch-in-one-hour",
     "title": "Building OsKetch? in one hour",
     "categoryId": "project-notes"
