@@ -201,6 +201,10 @@ const pages = [
   ['', identity.full, 'Explore the work, experience and credentials of ' + identity.display + '.', (root) => {
     const sections = nav.filter(item => item.wallet);
     return `<section class="wallet-landing" aria-labelledby="wallet-title">
+      <div class="home-doodles" aria-hidden="true">
+        ${['camera', 'drums', 'coding', 'cat', 'flex', 'saber', 'rocket'].map(key =>
+          `<img class="doodle-${key}" src="${root}media/doodles/${key}.webp" alt="">`).join('')}
+      </div>
       <header class="wallet-heading">
         <h1 id="wallet-title"><span><i>B</i>uilding with</span><span><i>H</i>umanity</span></h1>
         <p class="scholar">Data Engineering PH Scholar · Aspiring Java Backend Engineer · SQL &amp; Database Development</p>
@@ -208,9 +212,9 @@ const pages = [
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
       <div class="profile-note">
-        <h2 class="profile-title">Meet the human, Abram</h2>
+        <h2 class="profile-title"><img src="${root}media/doodles/clover.webp" alt=""><span>Meet the<br>human, Abram</span></h2>
         <p class="profile-bio">Building backend and data systems with <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16"/></svg>Java, Python, and SQL</span>.
-          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>Aspiring Data Engineer</span>,
+          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>Aspiring Java Backend Engineer</span>,
           <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM12 8V4m-4 9h1m6 0h1m-7 4h6"/></svg>robotics enthusiast</span>,
           and active member of <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>student tech communities</span>.</p>
         <dl class="home-stats" aria-label="Portfolio statistics">
@@ -305,6 +309,7 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
   <meta property="og:image" content="${origin}${html(encodePath(share?.cover || identity.share))}">
   <meta property="og:image:alt" content="${html(share?.alt || identity.shareAlt)}">
   <meta name="twitter:card" content="summary_large_image">
+  ${identity.logo ? `<link rel="icon" href="${asset(root,identity.logo)}">` : ''}
   <title>${html(title)}${route ? ' | ' + name : ''}</title>
   <link rel="stylesheet" href="${root}site.css">
   <link rel="stylesheet" href="${root}headings.css">${route === '' ? `
@@ -319,7 +324,7 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
 <body id="top" class="${route === 'overview' ? 'front-page' : ['about', 'projects', 'experience'].includes(route) ? 'interior editorial-page' : route ? 'interior' : 'wallet-page'}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead wrap">
-    <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">${!route ? 'AS' : identity.logo ? `<img src="${asset(root,identity.logo)}" alt="${html(identity.mark)}">` : html(identity.mark)}</a>
+    <a class="brand" href="${pageUrl(root)}" aria-label="${name}, home">${identity.logo ? `<img src="${asset(root,identity.logo)}" alt="${html(identity.mark)}">` : html(identity.mark)}</a>
     <nav class="desktop-nav" aria-label="Main navigation">${navLinks}</nav>
     <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" hidden><svg width="15" height="19" viewBox="0 0 16 21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="1" width="12" height="19" rx="3.4"/><path d="M6 3.6h4m-3.7 14h3.4" stroke-linecap="round"/></svg>Menu</button>
   </header>

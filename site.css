@@ -671,6 +671,8 @@ img { filter: grayscale(1); transition: filter .7s var(--ease), transform .7s va
   .portrait-cover .cover-subject[style*="--subject-mobile"] {left:var(--subject-mobile)}
 }
 .brand img, .app-icon img {display:block;width:1.6rem;height:1.6rem;object-fit:contain}
+.brand img {width:68px;height:40px;filter:drop-shadow(0 0 2px #fffc)}
+@media(max-width:760px){.brand img {width:54px;height:32px}}
 .phone-apps {overflow-y:auto}
 .custom-page {max-width:52rem}
 .custom-page section {margin-block:clamp(2rem,5vw,4rem)}
