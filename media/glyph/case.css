@@ -1,0 +1,51 @@
+.glyph {position:relative;background:#fff;color:#29241f;font-size:clamp(16px,1.22vw,19px);line-height:1.65;letter-spacing:-.018em}
+.g-paper {background:radial-gradient(ellipse at 82% 55%,#eddac1,transparent 53%),#fbf7ef}
+.g-wrap {width:min(89%,1380px);margin:auto}
+.glyph img {filter:none}
+.g-back {display:inline-block;margin-top:42px;font-size:14px;text-decoration:none}
+.g-hero,.g-split {display:grid;grid-template-columns:40fr 60fr;gap:5%;align-items:center}
+.g-hero {padding:clamp(44px,4.3vw,76px) 0 clamp(74px,8vw,128px)}
+.glyph h1 {display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.glyph h1 img {width:auto;height:clamp(46px,4vw,64px)}
+.glyph h1 img+img {height:clamp(36px,3.2vw,50px)}
+.glyph .g-title,.glyph h2 {font:normal clamp(40px,4.55vw,74px)/1.02 Georgia,serif;letter-spacing:-.055em}
+.g-title i {color:#97532e}
+.g-intro {max-width:37ch;color:#5e5449}
+.g-actions {display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin:30px 0 12px;font-size:15px;font-weight:550}
+.g-actions a {text-decoration:none}
+.g-cta {display:inline-flex;align-items:center;gap:10px;color:white;background:#873f20;border-radius:40px;padding:13px 23px;text-decoration:none;font-size:15px}
+.g-cta:hover {background:#562913}
+.g-cta svg {width:15px}
+.glyph small {font:500 12px/1.5 'JetBrains Mono',monospace;color:#77543b;letter-spacing:0}
+.g-demo button {display:block;position:relative;width:100%;border-radius:13px;box-shadow:0 22px 50px #67391730,0 2px 4px #43291021}
+.g-demo img,.g-studio img {width:100%;height:auto;border-radius:12px;border:1px solid #71625130}
+.g-demo span {position:absolute;bottom:0;right:5%;transform:translateY(50%);background:#fffdf7;border-radius:25px;padding:8px 16px;font-size:14px;box-shadow:0 3px 14px #391b1430}
+.g-section {padding-block:clamp(62px,7vw,112px);max-width:1140px}
+.g-split {align-items:start;gap:9%}
+.g-split+.g-split {border-top:1px solid #dfd9d1}
+.glyph h2 {font-size:clamp(38px,3.9vw,60px);margin:16px 0 24px}
+.g-studio {background:#231f1c;color:#fffaf1;text-align:center}
+.g-studio small {color:#e7b793}
+.g-tabs {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:32px 0 24px}
+.g-tabs button {padding:7px 13px;border-radius:24px;font-size:14px;border:1px solid #ffffff36}
+.g-tabs button[aria-pressed=true],.g-tabs button:hover {color:#33231a;background:#f6e7d4}
+.g-studio figure {max-width:980px;margin:auto}
+.g-studio figcaption {color:#e3c7ad;margin:18px auto 35px;font-size:15px}
+.g-studio p {max-width:62ch;margin:auto}
+.glyph details {border-top:1px solid #ddd5ca}
+.glyph summary {font-weight:600;padding:18px 0}
+.glyph details p {padding:0 0 24px}
+.g-split p+a {display:inline-flex;margin-top:22px}
+@media(max-width:900px){
+ .g-hero,.g-split {grid-template-columns:1fr;gap:32px}
+ .g-back {margin-top:26px}
+ .g-hero {padding:30px 0 54px}
+ .glyph h1 {margin-bottom:22px}
+ .glyph .g-title {font-size:clamp(36px,10.25vw,66px)}
+ .g-actions {gap:15px;margin-top:22px;font-size:14px}
+ .g-cta {padding:12px 18px}
+ .g-intro {max-width:52ch}
+ .g-demo span {font-size:12px;padding:5px 10px}
+ .g-tabs button {font-size:13px;padding:6px 11px}
+ .glyph h2 {margin-bottom:6px}
+}

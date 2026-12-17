@@ -1,5 +1,6 @@
 import { build as bundle } from 'esbuild';
 import { glassWallet } from './glass-wallet.mjs';
+import { glyphCase } from './scripts/glyph.mjs';
 import { escape as html, newest, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
 import {coverView, customPage, renderBlocks} from './admin/editor/editorial-views.mjs';
 import { entries, journalPages, campusFeature, paper, author, publication } from './journal.mjs';
@@ -45,6 +46,7 @@ const { categories: toolCategories = [] } = JSON.parse(
   readFileSync(new URL('./content/tools.json', import.meta.url), 'utf8')
 );
 const projects = [...records.projects].sort(newest);
+const linkedProjects = projects.filter(p => p.slug !== 'glyph');
 const { selected, slides } = portfolioSelection(projects, experiences, overviewLayout.count, photos);
 writeFileSync('content/journal-index.json',JSON.stringify(entries.map(({slug,title,categoryId}) => ({slug,title,categoryId})),null,2) + '\n');
 const journalRoutes = new Set(journalPages.map(([route]) => route));
@@ -183,7 +185,7 @@ function extraSections(root,route) {
 }
 function contentFeeds(root) {
   return {
-    projects: projects.map(p => ({label:p.title,url:pageUrl(root,'projects/'+p.slug)})),
+    projects: linkedProjects.map(p => ({label:p.title,url:pageUrl(root,'projects/'+p.slug)})),
     articles: entries.map(p => ({label:p.title,url:pageUrl(root,'journal/'+p.slug)})),
     experiences: [...experiences].sort(newest).map(p => ({label:p.title,url:pageUrl(root,'experience')+'#experience-'+p.slug})),
     certificates: certs.map(p => ({label:p.title,url:root+encodePath(p.file.slice(1))}))
@@ -240,8 +242,11 @@ const pages = [
     ${pageIntro('projects')}
     ${projects.some(p => p.slug === 'determinator') ? `<section class="rover-study" aria-label="DeTerminator rover and Arduino sketch"><figure class="rover-preview"><canvas role="img" aria-label="DeTerminator rover rendered in colored dots"></canvas><img src="${root}media/determinator-cutout.webp" alt="DeTerminator rover with front sensors and tracks"><figcaption>TO FIND OUT</figcaption></figure><section class="rover-source"><h2>DeTerminator.ino</h2><pre tabindex="0" role="region" aria-label="Scrollable Arduino source code"><code>${html(readFileSync(new URL("./media/determinator.ino", import.meta.url),"utf8").trim())}</code></pre></section></section><script type="module" src="${root}media/rover-preview.js"></script>` : ''}
     <section class="section editorial-content dark project-index" aria-label="Project index"><div class="project-rail"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></div></section>${extraSections(root,'projects')}`],
-  ...projects.map((project, index) => [`projects/${project.slug}`, project.title, project.intro,
-    root => views(root).projectCase(project, projects.length > 1 ? projects[(index + 1) % projects.length] : null)]),
+  ...projects.map(project => [`projects/${project.slug}`, project.title, project.intro, root => {
+    if (project.slug === 'glyph') return glyphCase(root, pageUrl(root, 'projects'));
+    const index = linkedProjects.indexOf(project);
+    return views(root).projectCase(project, linkedProjects.length > 1 ? linkedProjects[(index + 1) % linkedProjects.length] : null);
+  }]),
   ['experience', 'Experience', 'Student organizations, volunteering, training, and academic achievements.', (root) => `
     <div class="editorial-cover-band">${cover(root,'experience')}</div>
     ${pageIntro('experience')}
@@ -321,7 +326,8 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
   <meta name="twitter:image:alt" content="${previewAlt}">
   ${identity.logo ? `<link rel="icon" href="${asset(root,identity.logo)}">` : ''}
   <title>${html(title)}${route ? ' | ' + name : ''}</title>
-  <link rel="stylesheet" href="${root}site.css">
+  <link rel="stylesheet" href="${root}site.css">${route === 'projects/glyph' ? `
+  <link rel="stylesheet" href="${root}media/glyph/case.css"><script defer src="${root}media/glyph/case.js"></script>` : ''}
   <link rel="stylesheet" href="${root}headings.css">${route === '' ? `
   <link rel="stylesheet" href="${root}wallet.css">
 

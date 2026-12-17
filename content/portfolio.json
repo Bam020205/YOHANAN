@@ -1,6 +1,18 @@
 {
   "projects": [
     {
+      "slug": "glyph",
+      "title": "Glyph",
+      "category": "Desktop application",
+      "date": "2026-12-17",
+      "intro": "I built an offline Windows notebook where I can cover answers with tape, connect notes and share an interactive study page as a single HTML file.",
+      "cover": "/media/glyph/tapes.webp",
+      "alt": "Glyph’s notebook workspace with two patterned tapes covering answers",
+      "tools": "Tauri 2 · Rust · React · TypeScript · SQLite",
+      "showOnOverview": false,
+      "showInSlider": false
+    },
+    {
       "slug": "determinator",
       "title": "DeTerminator",
       "category": "Robotics research",
