@@ -51,6 +51,7 @@ CMS.registerPreviewTemplate('certificates', ({entry, getAsset}) => {
   const url = file && getAsset(file)?.url;
   const pdf = /\.pdf$/i.test(file);
   return h('article',{style:{maxWidth:'38rem',margin:'2rem auto',padding:'1rem',fontFamily:'system-ui'}},
+    data.get('visible') === false && h('strong',{},'Hidden from the public site and certificate count.'),
     h('h2',{},data.get('issuer')),
     url && (pdf ? h('object',{data:url,type:'application/pdf',width:'100%',height:300},h('a',{href:url},'View certificate')) : h('img',{src:url,alt:'',style:{maxWidth:'100%'}})),
     h('p',{},data.get('date')), h('h3',{},data.get('title')), h('p',{},data.get('type')),

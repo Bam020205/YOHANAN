@@ -169,6 +169,11 @@ collections:
       - name: title
         label: Certificate title
         widget: string
+      - name: visible
+        label: Publish certificate
+        widget: boolean
+        required: false
+        default: true
       - name: issuer
         label: Issuer
         widget: string
@@ -240,6 +245,17 @@ collections:
         label: Project title
         widget: string
         required: true
+      - name: archived
+        label: Archive privately and remove from site
+        widget: boolean
+        required: false
+        default: false
+      - name: order
+        label: Project priority (lower numbers first)
+        widget: number
+        required: false
+        min: 1
+        value_type: int
       - name: category
         label: Project category
         widget: relation
@@ -1073,18 +1089,199 @@ collections:
   - name: settings
     label: Site Settings
     files:
+      - name: glyph
+        label: Glyph page and Windows release
+        file: settings/glyph.json
+        format: json
+        fields:
+          - name: version
+            label: Published version
+            widget: string
+            pattern:
+              - ^[0-9]+[.][0-9]+[.][0-9]+$
+              - Use three numbers, for example 0.22.0
+            hint: Publish Glyph-VERSION-x64-Setup.exe and its .sha256 on GitHub under glyph-vVERSION first.
+          - name: size
+            label: Installer size
+            widget: string
+          - name: notes
+            label: What changed
+            widget: text
+          - name: title
+            label: Headline
+            widget: string
+          - name: emphasis
+            label: Italic line
+            widget: string
+          - name: intro
+            label: Introduction
+            widget: text
+          - name: motivation
+            label: Motivation heading
+            widget: string
+          - name: gallery
+            label: Gallery heading
+            widget: string
+          - name: interactive
+            label: HTML demo heading
+            widget: string
+          - name: technical
+            label: Engineering heading
+            widget: string
+          - name: download
+            label: Download heading
+            widget: string
+          - name: why
+            label: Why I built it
+            widget: text
+          - name: inspiration
+            label: Tape inspiration
+            widget: text
+          - name: links
+            label: Knowledge graph
+            widget: text
+          - name: design
+            label: Design influences
+            widget: text
+          - name: sharing
+            label: Sharing
+            widget: text
+          - name: example
+            label: Example instructions
+            widget: text
+          - name: setup
+            label: Installation instructions
+            widget: text
+          - name: views
+            label: Screenshot tabs
+            widget: list
+            min: 1
+            fields:
+              - name: image
+                label: Screenshot
+                widget: image
+                choose_url: false
+                media_folder: /media/uploads/site
+                public_folder: /media/uploads/site
+                accept: image/webp,image/png,image/jpeg,image/avif
+              - name: label
+                label: Tab label
+                widget: string
+              - name: caption
+                label: Caption and alt text
+                widget: text
+          - name: engineering
+            label: Engineering notes
+            widget: list
+            fields:
+              - name: title
+                label: Heading
+                widget: string
+              - name: body
+                label: Description
+                widget: text
+          - name: covered
+            label: Covered answers
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/webp,image/png,image/jpeg,image/avif
+          - name: revealed
+            label: Revealed answers
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/webp,image/png,image/jpeg,image/avif
+          - name: coveredAlt
+            label: Covered description
+            widget: string
+          - name: revealedAlt
+            label: Revealed description
+            widget: string
       - name: site
         label: Portfolio profile and contact
         file: settings/site.json
         format: json
-        preview_path: overview/
+        preview_path: /
         fields:
           - name: homeHeadline
-            label: Homepage headline
+            label: Homepage headline line 1
+            widget: string
+          - name: secondLine
+            label: Homepage headline line 2
+            widget: string
+          - name: subtitle
+            label: Subtitle
+            widget: string
+          - name: overviewLabel
+            label: Overview button
+            widget: string
+          - name: meet
+            label: Profile heading line 1
+            widget: string
+          - name: human
+            label: Profile heading line 2
             widget: string
           - name: homeBio
             label: Homepage introduction
             widget: text
+          - name: interests
+            label: Highlighted interests in reading order
+            widget: list
+            required: false
+            fields:
+              - name: prefix
+                label: Connecting words
+                widget: string
+                required: false
+              - name: icon
+                label: Symbol
+                widget: select
+                options:
+                  - code
+                  - database
+                  - robot
+                  - people
+                  - none
+              - name: label
+                label: Highlighted words
+                widget: string
+              - name: suffix
+                label: Punctuation
+                widget: string
+                required: false
+          - name: projectLabel
+            label: Project counter
+            widget: string
+          - name: certificateLabel
+            label: Certificate counter
+            widget: string
+          - name: visitLabel
+            label: Visit counter
+            widget: string
+          - name: grace
+            label: Homepage footer line 1
+            widget: string
+          - name: clarity
+            label: Homepage footer line 2
+            widget: string
+          - name: resume
+            label: Contact page resume (public PDF)
+            widget: file
+            required: false
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: application/pdf
+          - name: resumeLabel
+            label: Resume link text
+            widget: string
+          - name: discipline
+            label: Discipline (editor reference)
+            widget: string
+            required: false
           - name: signature
             label: Personal signature
             widget: string
@@ -1220,7 +1417,8 @@ collections:
             label: Word meaning
             widget: string
           - name: headshot
-            label: Home headshot
+            label: Homepage portrait
+            hint: Use a transparent full-height portrait with the same 1100 × 1556 proportions.
             widget: image
             choose_url: false
             media_folder: /media/uploads/site
@@ -1233,6 +1431,81 @@ collections:
             media_folder: /media/uploads/site
             public_folder: /media/uploads/site
             accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+          - name: portraitAlt
+            label: Portrait description
+            widget: string
+          - name: background
+            label: Profile background
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: clover
+            label: Profile heading illustration
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: camera
+            label: Homepage doodle — camera
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: drums
+            label: Homepage doodle — drums
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: coding
+            label: Homepage doodle — coding
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: cat
+            label: Homepage doodle — cat
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: flex
+            label: Homepage doodle — flex
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: saber
+            label: Homepage doodle — saber
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
+          - name: rocket
+            label: Homepage doodle — rocket
+            widget: image
+            choose_url: false
+            media_folder: /media/uploads/site
+            public_folder: /media/uploads/site
+            accept: image/png,image/webp,image/jpeg,image/avif,image/gif
+            required: false
           - name: shareAlt
             label: Social image description
             widget: string
@@ -1594,6 +1867,32 @@ collections:
         file: settings/overview-layout.json
         format: json
         fields:
+          - name: pins
+            label: Selected projects in priority order
+            widget: list
+            required: false
+            hint: Drag to reorder. Remaining slots fill with the newest eligible projects. Excluded projects are skipped.
+            fields:
+              - name: project
+                label: Project
+                widget: relation
+                collection: projects
+                value_field: "{{slug}}"
+                display_fields:
+                  - title
+                search_fields:
+                  - title
+          - name: featuredArticle
+            label: Featured article override
+            widget: relation
+            collection: journal
+            value_field: "{{slug}}"
+            display_fields:
+              - title
+            search_fields:
+              - title
+            required: false
+            hint: Clear to use the latest eligible published article.
           - name: sections
             label: Sections in display order
             widget: list
@@ -1644,6 +1943,23 @@ collections:
         file: settings/about-layout.json
         format: json
         fields:
+          - name: showGithub
+            label: Show contribution graph below tools
+            widget: boolean
+            required: false
+            default: true
+          - name: githubUser
+            label: GitHub username
+            widget: string
+            pattern:
+              - ^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$
+              - Enter a username without @ or a URL.
+          - name: githubTitle
+            label: Contribution heading
+            widget: string
+          - name: githubLabel
+            label: Activity link text
+            widget: string
           - name: sections
             label: Sections in display order
             widget: list

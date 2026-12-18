@@ -1,4 +1,8 @@
-const calendarUrl = 'https://github.com/users/Bam020205/contributions';
+import { readFileSync } from 'node:fs';
+
+const portfolio = JSON.parse(readFileSync(new URL('../content/portfolio.json', import.meta.url), 'utf8'));
+const user = portfolio.editorial['about-layout'].githubUser;
+const calendarUrl = 'https://github.com/users/' + encodeURIComponent(user) + '/contributions';
 
 export default {
   async fetch() {

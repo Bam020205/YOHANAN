@@ -3,6 +3,7 @@
     {
       "slug": "determinator",
       "title": "DeTerminator",
+      "archived": false,
       "category": "Robotics research",
       "date": "2025",
       "intro": "I built and programmed Terry, an Arduino rover that measures carbon dioxide and humidity to investigate possible signs of termite activity. The project earned fourth place in individual Robotics and Intelligent Machines at the 2025 Division Science and Technology Fair.",
@@ -56,6 +57,7 @@
     {
       "slug": "glyph",
       "title": "Glyph",
+      "archived": false,
       "category": "Desktop application",
       "date": "2026-12-17",
       "intro": "I built an offline Windows notebook where I can cover answers with tape, connect notes and share an interactive study page as a single HTML file.",
@@ -72,6 +74,7 @@
     {
       "slug": "inventory",
       "title": "Shop Inventory Manager",
+      "archived": false,
       "category": "Desktop application",
       "date": "2026",
       "intro": "Helping my mother at a canteen inspired me to build a sari-sari store inventory app with Java Swing and SQLite. The product form lets you change a price or stock count and see the updated item in the inventory table.",
@@ -119,6 +122,7 @@
     {
       "slug": "osketch",
       "title": "OsKetch?",
+      "archived": false,
       "category": "Web application · Hackathon",
       "date": "2026",
       "intro": "OsKetch? is a two-way check-in app for people who want a quick way to tell a trusted contact how they’re doing or ask for help. Our team built the demo during the Crinkles Robotics Hackathon one-hour challenge and placed fourth.",
@@ -200,6 +204,7 @@
     {
       "slug": "proof-finder",
       "title": "Proof Finder",
+      "archived": false,
       "category": "Web application · Hackathon",
       "date": "2026-12-08",
       "intro": "Proof Finder is a Windows 98–inspired website for learning and practicing propositional logic. Enter your premises and conclusion, and the solver shows how to reach the conclusion step by step, with the rule used on each line. You can also try the four-question quiz to check your own proofs and earn points for finding shorter solutions.",
@@ -394,8 +399,43 @@
     }
   ],
   "settings": {
-    "homeHeadline": "I build Java applications and work with databases.",
-    "homeBio": "I’m Abram, a Computer Science student at Cavite State University, a robotics enthusiast, and an active member of student tech communities. I’ve served in student government and continue to serve as a church leader.",
+    "homeHeadline": "Building with",
+    "secondLine": "Humanity",
+    "subtitle": "Data Engineering PH Scholar · Aspiring Java Backend Engineer · SQL & Database Development",
+    "overviewLabel": "View portfolio overview",
+    "meet": "Meet the",
+    "human": "human, Abram",
+    "homeBio": "Building backend and data systems with",
+    "interests": [
+      {
+        "icon": "code",
+        "label": "Java, Python, and SQL",
+        "suffix": "."
+      },
+      {
+        "icon": "database",
+        "label": "Aspiring Java Backend Engineer",
+        "suffix": ","
+      },
+      {
+        "icon": "robot",
+        "label": "robotics enthusiast",
+        "suffix": ","
+      },
+      {
+        "prefix": "and active member of",
+        "icon": "people",
+        "label": "student tech communities",
+        "suffix": "."
+      }
+    ],
+    "projectLabel": "Projects",
+    "certificateLabel": "Certificates",
+    "visitLabel": "Site visits",
+    "grace": "Saved by grace.",
+    "clarity": "Built with clarity.",
+    "resumeLabel": "Download resume",
+    "discipline": "Computer Science",
     "signature": "Saved by Grace",
     "headline": "Java, databases & robotics",
     "focus": "Java engineering / Database management",
@@ -516,6 +556,103 @@
   "pages": [],
   "sections": [],
   "editorial": {
+    "glyph": {
+      "version": "0.22.0",
+      "size": "296 MiB",
+      "notes": "Glyph now starts in Light mode, including the startup animation. Your saved theme stays the same when you upgrade. The new 15-step guided tour includes practice examples and can be skipped or replayed.",
+      "title": "Cover the answer.",
+      "emphasis": "Keep the context.",
+      "intro": "An offline Windows notebook for writing, connecting ideas and testing yourself right on the page.",
+      "motivation": "I knew what I wanted to review.",
+      "gallery": "From notes to recall",
+      "interactive": "One file for a classmate.",
+      "technical": "Under the hood",
+      "download": "Get Glyph",
+      "why": "When I studied with Gizmo, I’d get questions about details I barely cared about. The question I actually wanted to answer was usually already in my notes. I just needed a way to stop myself from reading the next line.",
+      "inspiration": "That’s what I liked about the tape in Goodnotes. I could hide one line of an explanation and still see my diagram, the example and the question above it. I wanted that on OneNote’s expanding page, with the freedom to start writing wherever I clicked.",
+      "links": "Obsidian gave me another piece of the puzzle. I wanted to follow the connections between ideas, then see which ones I could still explain a few days later. That’s why Glyph has both a knowledge graph and a review history.",
+      "design": "I borrowed the draw-and-hold gesture from Procreate and took cues from Apple Notes for freehand ink. Word and Google Docs influenced the paper workspace. The rounded controls and type hierarchy came from looking at macOS Font Book.",
+      "sharing": "I wanted to send someone a study page without asking them to install my app. A screenshot would give the answers away. A PDF with the tapes left on would hide them for good.",
+      "example": "Glyph exports a single HTML file you can open offline. Try the binary search exercise. Trace the loop, predict the index, then tap the tape to check your answer.",
+      "setup": "Run the installer and follow the prompts. Setup includes the offline WebView2 installer. Open Discover Glyph to try the sample notes.",
+      "views": [
+        {
+          "image": "/media/glyph/binary.webp",
+          "label": "Workspace",
+          "caption": "A binary search walkthrough with syntax highlighting and a handwritten reminder."
+        },
+        {
+          "image": "/media/glyph/draw.webp",
+          "label": "Smart Shapes",
+          "caption": "Draw a shape and hold the pen still at the end. A confident match turns the stroke into editable geometry."
+        },
+        {
+          "image": "/media/glyph/links.webp",
+          "label": "Backlinks",
+          "caption": "Link a page by typing [[. Backlinks let me trace an idea to the notes that led me there."
+        },
+        {
+          "image": "/media/glyph/graph.webp",
+          "label": "Graph",
+          "caption": "The Discover Glyph vault as a network of linked pages. I can follow a connection back to the page that explains it."
+        },
+        {
+          "image": "/media/glyph/review.webp",
+          "label": "Review",
+          "caption": "I pick the pages and choose active recall, an exam or a spaced repetition session."
+        },
+        {
+          "image": "/media/glyph/progress.webp",
+          "label": "Mastery",
+          "caption": "Illustrative ratings in the Discover vault show how Glyph separates topics due for review from ones I remember."
+        },
+        {
+          "image": "/media/glyph/light.webp",
+          "label": "Light",
+          "caption": "The same binary search exercise on white paper."
+        },
+        {
+          "image": "/media/glyph/dark.webp",
+          "label": "Dark",
+          "caption": "The editor in dark mode with syntax colors adjusted for contrast."
+        },
+        {
+          "image": "/media/glyph/welcome.webp",
+          "label": "Discover",
+          "caption": "The included starter vault opens with a short exercise in writing, covering and recalling."
+        }
+      ],
+      "engineering": [
+        {
+          "title": "Desktop and storage",
+          "body": "React and TypeScript run inside a Tauri 2 webview. The editor sends a revision with each save. Rust handles local SQLite writes and stores review events separately, so rating a tape doesn’t require rewriting the page. Older documents go through versioned upgrades. I keep recovery drafts for edits that haven’t made it into a saved revision yet."
+        },
+        {
+          "title": "Ink and shape recognition",
+          "body": "Pointer samples arrive more often in some parts of a stroke than others. I resample the path at equal distances before fitting shapes. For polygons, the recognizer compares fits with three through eight corners. That keeps a slow turn or a pause from giving one corner too much weight."
+        },
+        {
+          "title": "Text, coordinates and tape",
+          "body": "TipTap stores rich text inside movable frames. Pointer positions are converted from screen pixels into page coordinates so the ink and masks stay aligned as I zoom. A separate tape layer can cover text, ink or a picture. An anchored tape follows its target. Revealing it changes the overlay and leaves the object underneath intact."
+        },
+        {
+          "title": "Links and layout",
+          "body": "A page link has a source and a destination. I can use the incoming links for a backlinks list and the same relationships for a Cytoscape.js graph. Layout calculations run in a worker so the editor can keep responding while it positions the nodes."
+        },
+        {
+          "title": "Scheduling and mastery",
+          "body": "Each tape has its own history, with a separate schedule for reverse review. Again schedules ten minutes. Hard halves the interval within a six-to-24-hour range. Good doubles it with a one-day minimum. Easy triples it with a three-day minimum. The interval tops out at a year. An early success can’t push a successful card’s due date forward. Mastery takes two successful recalls at least a day apart without a lapse, and the next review must still be in the future."
+        },
+        {
+          "title": "The standalone file",
+          "body": "Glyph renders long pages in bounded strips and embeds the images in the HTML. It saves tape geometry and link targets separately so the embedded reader can respond to clicks offline. Covering an answer is a study aid. Anyone with the file can reveal it."
+        }
+      ],
+      "covered": "/media/glyph/tapes.webp",
+      "revealed": "/media/glyph/revealed.webp",
+      "coveredAlt": "Two answers hidden under patterned tapes in Glyph",
+      "revealedAlt": "The definition of a backlink and an example are visible."
+    },
     "identity": {
       "display": "Abram Seneca",
       "full": "Abram John R. Seneca",
@@ -523,8 +660,18 @@
       "logo": "/media/doodles/face.webp",
       "word": "YOHANAN",
       "meaning": "Hebrew given name meaning “YHWH is gracious”",
-      "headshot": "/media/portraits/headshot.webp",
+      "headshot": "/media/portraits/home-profile-1100.webp",
       "share": "/media/portfolio-social.png",
+      "portraitAlt": "Abram smiling in profile",
+      "background": "/media/half-background.webp",
+      "clover": "/media/doodles/clover.webp",
+      "camera": "/media/doodles/camera.webp",
+      "drums": "/media/doodles/drums.webp",
+      "coding": "/media/doodles/coding.webp",
+      "cat": "/media/doodles/cat.webp",
+      "flex": "/media/doodles/flex.webp",
+      "saber": "/media/doodles/saber.webp",
+      "rocket": "/media/doodles/rocket.webp",
       "shareAlt": "Abram’s hand-drawn coder at a laptop surrounded by a rocket, clover, camera and mascot.",
       "metadata": []
     },
@@ -671,6 +818,7 @@
       "intro": "Sometimes I show up with a camera. Other times I’m there to keep records, meet another student, or learn something I can bring back to a project."
     },
     "overview-layout": {
+      "pins": [],
       "sections": [
         {
           "kind": "introduction",
@@ -698,6 +846,10 @@
       "cta": "Explore my work"
     },
     "about-layout": {
+      "showGithub": true,
+      "githubUser": "Bam020205",
+      "githubTitle": "GitHub contributions",
+      "githubLabel": "View activity on GitHub",
       "sections": [
         {
           "kind": "introduction",

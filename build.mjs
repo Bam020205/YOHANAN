@@ -1,7 +1,8 @@
 import { build as bundle } from 'esbuild';
 import { glassWallet } from './glass-wallet.mjs';
+import { headline, biography } from './admin/editor/home-view.mjs';
 import { glyphCase } from './scripts/glyph.mjs';
-import { escape as html, newest, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
+import { escape as html, newest, projectOrder, portfolioSelection, portfolioViews } from './admin/editor/portfolio-views.mjs';
 import {coverView, customPage, renderBlocks} from './admin/editor/editorial-views.mjs';
 import { entries, journalPages, campusFeature, paper, author, publication } from './journal.mjs';
 import { buildStoryCards } from './scripts/build-story-cards.mjs';
@@ -45,9 +46,9 @@ writeFileSync(new URL('./journal/feed.xml', import.meta.url),
 const { categories: toolCategories = [] } = JSON.parse(
   readFileSync(new URL('./content/tools.json', import.meta.url), 'utf8')
 );
-const projects = [...records.projects].sort(newest);
+const projects = [...records.projects].sort(projectOrder);
 const linkedProjects = projects.filter(p => p.slug !== 'glyph');
-const { selected, slides } = portfolioSelection(projects, experiences, overviewLayout.count, photos);
+const { selected, slides } = portfolioSelection(projects, experiences, overviewLayout.count, photos, overviewLayout);
 writeFileSync('content/journal-index.json',JSON.stringify(entries.map(({slug,title,categoryId}) => ({slug,title,categoryId})),null,2) + '\n');
 const journalRoutes = new Set(journalPages.map(([route]) => route));
 const email = html(settings.email);
@@ -84,7 +85,7 @@ function views(root) {
 }
 
 const certs = JSON.parse(readFileSync(new URL('./certifications/records.json', import.meta.url), 'utf8'));
-const contributions = JSON.parse(readFileSync(new URL('./content/github-contributions.json', import.meta.url), 'utf8'));
+const contributions = aboutLayout.githubUser !== "Bam020205" ? {asOf:"",days:[]} : JSON.parse(readFileSync(new URL('./content/github-contributions.json', import.meta.url), 'utf8'));
 function credentials(root) {
   const issuers = [...new Set(certs.map(c => c.issuer))];
   const issuerLabel = name => copy.issuers?.find(i => i.name === name)?.display || name;
@@ -137,7 +138,7 @@ function overviewSections(root) {
         <div class="archive-fallback">${slides.map(slide => views(root).slideCard(slide)).join('')}</div>
         <div id="archive-stage" data-author="${display}" data-mark="${html(identity.mark)}"></div><script src="${root}media/photo-archive.js" defer></script></section>` : '';
       case 'projects': return selected.length ? `<section class="section wrap" id="selected" aria-labelledby="selected-title">${blurHeading(heading,{level:2,id:'selected-title'})}${views(root).projectGrid(selected,true)}</section>` : '';
-      case 'article': return campusFeature(root, entries, heading);
+      case 'article': return campusFeature(root, entries, heading, overviewLayout.featuredArticle);
     }
   }).join('');
 }
@@ -150,16 +151,18 @@ function aboutSections(root) {
     if (kind === 'tools') {
       const tools = toolCategories.filter(c => c.tools?.length).map(c =>
         `<div class="tools-row"><h3>${html(c.label)}</h3><ul>${c.tools.map(t => `<li>${t.icon ? '<img src="' + asset(root,t.icon) + '" alt="" width="26" height="26" loading="lazy">' : ''}<span>${html(t.name)}</span></li>`).join('')}</ul></div>`).join('');
-      return tools ? `<section class="section tools-section dark"><div class="wrap tools-panel">${title}${tools}</div></section>
+      const panel = tools ? `<section class="section tools-section dark"><div class="wrap tools-panel">${title}${tools}</div></section>` : '';
+      if (!aboutLayout.showGithub) return panel;
+      return `${panel}
         <section class="section github-activity dark" aria-labelledby="github-activity-title">
           <div class="wrap">
-            <h2 id="github-activity-title">GitHub contributions</h2>
-            <a class="github-calendar" href="https://github.com/Bam020205#js-contribution-activity">
-              <span>View activity on GitHub ${arrow()}</span><small>Through <time datetime="${html(contributions.asOf)}">${html(contributions.asOf)}</time></small>
+            <h2 id="github-activity-title">${html(aboutLayout.githubTitle)}</h2>
+            <a class="github-calendar" href="https://github.com/${html(aboutLayout.githubUser)}#js-contribution-activity">
+              <span>${html(aboutLayout.githubLabel)} ${arrow()}</span><small${contributions.asOf ? "" : " hidden"}>Through <time datetime="${html(contributions.asOf)}">${html(contributions.asOf)}</time></small>
               <span class="contribution-grid" aria-hidden="true">${contributions.days.map(([date, level, label]) => `<i data-level="${level}" title="${html(date + ' · ' + label)}"></i>`).join('')}</span>
             </a>
           </div>
-        </section>` : '';
+        </section>`;
     }
     const body = kind === 'education' ? (aboutLayout.schools || []).map(s => {
       const dates = [s.start, s.end].filter(Boolean).join('–') + (s.status === 'Current' && s.end ? ' expected' : '');
@@ -202,33 +205,31 @@ const pages = [
     customPage(p, {asset: path => root + encodePath(path.slice(1)), feeds: contentFeeds(root),sections:records.sections})]),
   ['', identity.full, 'Explore the work, experience and credentials of ' + identity.display + '.', (root) => {
     const sections = nav.filter(item => item.wallet);
-    return `<section class="wallet-landing" aria-labelledby="wallet-title">
+    const backdrop = identity.background ? 'url(&quot;' + asset(root,identity.background) + '&quot;)' : 'none';
+    return `<section class="wallet-landing" ${identity.background === '/media/half-background.webp' ? '' : `style="--profile-image:${backdrop}" `}aria-labelledby="wallet-title">
       <div class="home-doodles" aria-hidden="true">
-        ${['camera', 'drums', 'coding', 'cat', 'flex', 'saber', 'rocket'].map(key =>
-          `<img class="doodle-${key}" src="${root}media/doodles/${key}.webp" alt="">`).join('')}
+        ${['camera', 'drums', 'coding', 'cat', 'flex', 'saber', 'rocket'].filter(key => identity[key]).map(key =>
+          `<img class="doodle-${key}" src="${asset(root,identity[key])}" alt="">`).join('')}
       </div>
       <header class="wallet-heading">
-        <h1 id="wallet-title"><span><i>B</i>uilding with</span><span><i>H</i>umanity</span></h1>
-        <p class="scholar">Data Engineering PH Scholar · Aspiring Java Backend Engineer · SQL &amp; Database Development</p>
-        <a class="overview-link" href="${pageUrl(root,'overview')}">View portfolio overview ${arrow()}</a>
+        <h1 id="wallet-title">${headline(settings.homeHeadline)}${headline(settings.secondLine)}</h1>
+        <p class="scholar">${html(settings.subtitle)}</p>
+        <a class="overview-link" href="${pageUrl(root,'overview')}">${html(settings.overviewLabel)} ${arrow()}</a>
       </header>
       ${sections.length ? glassWallet(sections, root, pageUrl, path => asset(root,path), navigation.walletBack) : ''}
       <div class="profile-note">
-        <h2 class="profile-title"><img src="${root}media/doodles/clover.webp" alt=""><span>Meet the<br>human, Abram</span></h2>
-        <p class="profile-bio">Building backend and data systems with <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16"/></svg>Java, Python, and SQL</span>.
-          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0"/></svg>Aspiring Java Backend Engineer</span>,
-          <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM12 8V4m-4 9h1m6 0h1m-7 4h6"/></svg>robotics enthusiast</span>,
-          and active member of <span class="interest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>student tech communities</span>.</p>
+        <h2 class="profile-title">${identity.clover ? `<img src="${asset(root,identity.clover)}" alt="">` : ''}<span>${html(settings.meet)}<br>${html(settings.human)}</span></h2>
+        <p class="profile-bio">${biography(settings)}</p>
         <dl class="home-stats" aria-label="Portfolio statistics">
-          <div><dt><a href="${pageUrl(root,'projects')}">Projects</a></dt><dd>${projects.length}</dd></div>
-          <div><dt><a href="${pageUrl(root,'certifications')}">Certificates</a></dt><dd>${certs.length}</dd></div>
-          <div><dt>Site visits</dt><dd data-visit-total aria-label="Visit count unavailable">—</dd></div>
+          <div><dt><a href="${pageUrl(root,'projects')}">${html(settings.projectLabel)}</a></dt><dd>${projects.length}</dd></div>
+          <div><dt><a href="${pageUrl(root,'certifications')}">${html(settings.certificateLabel)}</a></dt><dd>${certs.length}</dd></div>
+          <div><dt>${html(settings.visitLabel)}</dt><dd data-visit-total aria-label="Visit count unavailable">—</dd></div>
         </dl>
       </div>
-      <img class="desk-portrait" src="${asset(root,'/media/portraits/home-profile-1100.webp')}"
-        srcset="${[400,720,1100].map(width => asset(root,`/media/portraits/home-profile-${width}.webp`) + ' ' + width + 'w').join(', ')}"
-        sizes="(max-width: 760px) calc(55vw - 22px), max(537px, 74.6svh)"
-        width="1100" height="1556" fetchpriority="high" alt="Abram smiling in profile">
+      <img class="desk-portrait" src="${asset(root,identity.headshot)}"
+        ${identity.headshot === '/media/portraits/home-profile-1100.webp' ? `srcset="${[400,720,1100].map(width => asset(root,`/media/portraits/home-profile-${width}.webp`) + ' ' + width + 'w').join(', ')}"
+        sizes="(max-width: 760px) calc(55vw - 22px), max(537px, 74.6svh)"` : ''}
+        width="1100" height="1556" fetchpriority="high" alt="${html(identity.portraitAlt)}">
     </section>`;
   }],
   ['overview', 'Portfolio overview', settings.introduction, (root) => `
@@ -243,7 +244,7 @@ const pages = [
     ${projects.some(p => p.slug === 'determinator') ? `<section class="rover-study" aria-label="DeTerminator rover and Arduino sketch"><figure class="rover-preview"><canvas role="img" aria-label="DeTerminator rover rendered in colored dots"></canvas><img src="${root}media/determinator-cutout.webp" alt="DeTerminator rover with front sensors and tracks"><figcaption>TO FIND OUT</figcaption></figure><section class="rover-source"><h2>DeTerminator.ino</h2><pre tabindex="0" role="region" aria-label="Scrollable Arduino source code"><code>${html(readFileSync(new URL("./media/determinator.ino", import.meta.url),"utf8").trim())}</code></pre></section></section><script type="module" src="${root}media/rover-preview.js"></script>` : ''}
     <section class="section editorial-content dark project-index" aria-label="Project index"><div class="project-rail"><div class="wrap">${projects.length ? views(root).projectGrid(projects) : '<p>Projects will appear here.</p>'}</div></div></section>${extraSections(root,'projects')}`],
   ...projects.map(project => [`projects/${project.slug}`, project.title, project.intro, root => {
-    if (project.slug === 'glyph') return glyphCase(root, pageUrl(root, 'projects'));
+    if (project.slug === 'glyph') return glyphCase(root, pageUrl(root, 'projects'), editorial.glyph, path => asset(root,path));
     const index = linkedProjects.indexOf(project);
     return views(root).projectCase(project, linkedProjects.length > 1 ? linkedProjects[(index + 1) % linkedProjects.length] : null);
   }]),
@@ -256,7 +257,7 @@ const pages = [
     <section class="section light-section" aria-label="Credentials"><div class="wrap">
       ${credentials(root)}
     </div></section>`],
-  ['contact', 'Contact', 'Email, phone, and social profiles for ' + identity.display + '.', () => `
+  ['contact', 'Contact', 'Email, phone, and social profiles for ' + identity.display + '.', root => `
     <header class="page-head wrap">${blurHeading('Contact', { level: 1 })}<p class="lede entrance">${html(copy.contactIntro || settings.location)}</p></header>
     <div class="light-section"><div class="wrap contact-grid section">
       <section aria-label="Contact details">
@@ -266,7 +267,8 @@ const pages = [
           <button class="copy-button" type="button" data-copy="${email}" hidden>Copy email</button>
           <span class="copy-status" role="status"></span>
         </div>
-        ${settings.phone || settings.dial ? `<div class="contact-line"><p class="eyebrow">Phone</p>${settings.dial ? `<a href="tel:${html(settings.dial)}">${html(settings.phone || settings.dial)}</a>` : html(settings.phone)}</div>` : ''}
+        ${settings.phone || settings.dial ? `<div class="contact-line"><p class="eyebrow">Phone</p>${settings.dial ? `<a href="tel:${html(settings.dial)}">${html(settings.phone || settings.dial)}</a>` : html(settings.phone)}</div>` : ''}${settings.resume ? `
+        <div class="contact-line"><a href="${asset(root,settings.resume)}" download>${html(settings.resumeLabel)} ${arrow()}</a></div>` : ''}
         ${settings.socials?.length ? `<div class="contact-line"><p class="eyebrow">Social profiles</p>${socialLinks()}</div>` : ''}
       </section>
       <section class="compose" hidden aria-labelledby="compose-title">
@@ -371,7 +373,7 @@ for (const [route, defaultTitle, defaultDescription, render, story] of pages) {
     <div class="wrap footer-inner">
       <div class="footer-id"><a class="footer-name" href="${pageUrl(root)}">${name}</a><p>${html(settings.footerRole)} · ${html(settings.location)}</p><p data-visit-count hidden></p></div>
       ${settings.socials?.length ? (route ? `<div><p class="eyebrow">${html(copy.socialLabel)}</p>${socialLinks()}</div>` : `<div class="wallet-socials"><p class="eyebrow">${html(copy.socialLabel)}</p><nav aria-label="Social profiles">${socialLinks(true)}</nav></div>`) : ''}
-      ${route ? '' : '<div class="grace"><b>✦</b><span></span>Saved by grace.<br>Built with clarity.</div>'}<div${route ? '' : ' class="footer-contact"'}><p class="eyebrow">${html(copy.contactHeading)}</p><a href="mailto:${email}">${html(copy.emailLabel)} ${arrow()}</a><a href="${pageUrl(root, 'contact')}">${html(copy.contactLabel)}</a></div>
+      ${route ? '' : '<div class="grace"><b>✦</b><span></span>' + html(settings.grace) + '<br>' + html(settings.clarity) + '</div>'}<div${route ? '' : ' class="footer-contact"'}><p class="eyebrow">${html(copy.contactHeading)}</p><a href="mailto:${email}">${html(copy.emailLabel)} ${arrow()}</a><a href="${pageUrl(root, 'contact')}">${html(copy.contactLabel)}</a></div>
     </div>
     <div class="wrap footer-base"><span>© ${new Date().getFullYear()} ${display}</span><span>${html(copy.credit)}</span><button class="motion-toggle" hidden type="button">Pause motion</button><a href="#top">Back to top ${arrow('up')}</a></div>
   </footer>

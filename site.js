@@ -850,6 +850,7 @@ function refreshContributionCalendar() {
         cells.append(cell);
       });
       grid.replaceChildren(cells);
+      dateLabel.parentElement.hidden = false;
       dateLabel.dateTime = asOf;
       dateLabel.textContent = asOf;
     } catch {

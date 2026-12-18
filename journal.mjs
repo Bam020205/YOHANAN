@@ -61,8 +61,8 @@ export const entries=(existsSync(dir) ? readdirSync(dir) : []).filter(file=>file
 export function latestCampusArticle(published) {
   return published.find(article => records.categories.some(c => c.slug === article.categoryId && c.featured));
 }
-export function campusFeature(root, published, label = paper.title) {
-  const article = latestCampusArticle(published);
+export function campusFeature(root, published, label = paper.title, pinned) {
+  const article = published.find(item => item.slug === pinned) || latestCampusArticle(published);
   if (!article) return '';
   const href = root + 'journal/' + encodeURIComponent(article.slug) + '/index.html';
   return `<section class="community" aria-labelledby="home-event"><div class="section wrap feature">

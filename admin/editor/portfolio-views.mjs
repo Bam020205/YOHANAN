@@ -7,10 +7,15 @@ const escape = (value) =>
 function newest(a, b) {
   return (b.date || '').localeCompare(a.date || '') || a.slug.localeCompare(b.slug);
 }
-function portfolioSelection(projects, experiences, count = 2, photos = []) {
+export function projectOrder(a, b) {
+  return (a.order ?? Infinity) - (b.order ?? Infinity) || newest(a,b);
+}
+function portfolioSelection(projects, experiences, count = 2, photos = [], layout = {}) {
+  const pins = [...new Set((layout.pins || []).map(p => p.project))];
+  const rank = p => pins.includes(p.slug) ? pins.indexOf(p.slug) : Infinity;
   const selected = projects
     .filter((p) => p.showOnOverview !== false)
-    .sort(newest)
+    .sort((a,b) => rank(a) - rank(b) || newest(a,b))
     .slice(0, count);
   const slides = [];
   for (const entry of [...projects, ...experiences].sort(newest)) {

@@ -18,6 +18,7 @@ function sourcePath(path) {
 
 function readCertificate(filename) {
   const input = JSON.parse(readFileSync(sourcePath('certificates/' + filename), 'utf8'));
+  if (input.visible === false) return null;
   for (const key of ['title', 'issuer', 'type', 'date', 'file']) {
     if (typeof input[key] !== 'string' || !input[key].trim()) throw Error(filename + ': missing ' + key);
   }
@@ -49,7 +50,7 @@ function readCertificate(filename) {
 
 const files = (existsSync(resolve(source, 'certificates')) ? readdirSync(sourcePath('certificates')) : []).filter(name => name.endsWith('.json')).sort();
 publicationGuard(source).checkCertificates(previous.length, files);
-const records = files.map(readCertificate).sort((a,b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+const records = files.map(readCertificate).filter(Boolean).sort((a,b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 for (const record of previous) {
   for (const path of [record.file, record.thumbnail]) {
     if (path && !used.has(path) && existsSync(path.slice(1))) unlinkSync(path.slice(1));

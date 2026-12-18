@@ -37,7 +37,7 @@ function media(path, field) {
   const extension =
     field.widget === 'image'
       ? /\.(avif|gif|jpe?g|png|webp)$/i
-      : field.name === 'attachment'
+      : field.name === 'resume' ? /[.]pdf$/i : field.name === 'attachment'
         ? /\.(avif|gif|jpe?g|png|webp|pdf)$/i
         : /\.(mp4|webm)$/i;
   const bundledToolIcon = field.name === 'icon' && /^\/media\/tool-icons\/[a-z0-9-]+\.svg$/.test(path);
@@ -118,6 +118,7 @@ function entries(name) {
       const slug = file.slice(0, -5);
       if (!slugPattern.test(slug)) throw Error('Invalid entry slug: ' + slug);
       const filePath = folder + '/' + file;
+      if (name === 'projects' && JSON.parse(readFileSync(privatePath(filePath),'utf8')).archived === true) return null;
       if (['photos','pages'].includes(name) && JSON.parse(readFileSync(privatePath(filePath),'utf8')).visible === false) return null;
       return { slug, ...readRecord(filePath, schema) };
     }).filter(Boolean);
@@ -151,7 +152,7 @@ for (const collection of ['projects', 'experiences', 'categories', 'projectCateg
   const incoming = new Set(data[collection].map(entry => entry.slug));
   for (const { slug } of previous[collection] || []) {
     const file = folder + '/' + slug + '.json';
-    // Hidden pages and photos still have a private record.
+    // Archived projects and hidden pages or photos retain their private records.
     if (!incoming.has(slug) && !existsSync(resolve(source, file))) guard.requireDeletion(file);
   }
 }

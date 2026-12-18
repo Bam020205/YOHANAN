@@ -1,13 +1,13 @@
 (() => {
-  const base = new URL('.', document.currentScript.src);
   const button = document.querySelector('.glyph [data-toggle]');
   const photo = button.querySelector('img');
   const original = photo.alt;
+  const covered = photo.src;
   button.addEventListener('click', () => {
     const reveal = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(reveal));
-    photo.src = new URL(reveal ? 'revealed.webp' : 'tapes.webp', base);
-    photo.alt = reveal ? 'The definition of a backlink and an example are visible.' : original;
+    photo.src = reveal ? button.dataset.revealed : covered;
+    photo.alt = reveal ? button.dataset.alt : original;
     button.querySelector('span').textContent = reveal ? 'Cover the answers' : 'Reveal the answers';
   });
 
@@ -16,7 +16,7 @@
   const img = gallery.querySelector('img');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
-    img.src = gallery.querySelector('a').href = new URL(tab.dataset.view + '.webp', base);
+    img.src = gallery.querySelector('a').href = tab.dataset.view;
     img.alt = gallery.querySelector('figcaption').textContent = tab.dataset.caption;
   }));
 

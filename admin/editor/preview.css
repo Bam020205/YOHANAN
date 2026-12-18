@@ -8,3 +8,5 @@
 .portfolio-preview .reveal { opacity: 1; transform: none; }
 .portfolio-preview .dark { background: #151515; color: #fff; }
 .portfolio-preview .dark p { color: inherit; }
+
+.portfolio-preview .interest svg {width:1em;height:1em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;margin-right:.25em}
